@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6345c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nana Health">
+<meta name="description" content="Daily check-in for water, sleep, steps, weight and mood – works offline">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Nana Health</title>
+<style>
+:root{--c:#d6345c;--c2:#d6345c;--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#5d6470;--line:#e2e5ea;--g:#1f9d55;--a:#d98a00;--r:#d23c3c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1014;--card:#181b21;--ink:#eef0f3;--mute:#9aa2ad;--line:#2a2f37}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:var(--c);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:34px;height:34px;border-radius:9px}header h1{font-size:19px;margin:0;flex:1}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.card h2{font-size:18px;margin:0 0 8px}.help{color:var(--mute);font-size:14.5px;margin:4px 0 10px}.center{text-align:center}.sub{color:var(--mute);font-size:13px;display:block}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif;border-radius:12px;padding:12px 14px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}.btn.wide{display:block;width:100%;margin:8px 0}.btn:disabled{opacity:.45}.btn.ghost{background:none;border:none;color:var(--mute)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row .btn{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+label{font-size:14px;color:var(--mute)}select,input[type=number],input[type=text],input[type=date],input[type=time],textarea{display:block;width:100%;margin-top:4px;font:16px system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 12px system-ui,sans-serif;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button span{font-size:22px}nav button.on{color:var(--c2)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.g{color:var(--g)}.a{color:var(--a)}.r{color:var(--r)}
+.qr{width:220px;max-width:70%;background:#fff;padding:10px;border-radius:12px}
+.dnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.dnav b{font-size:18px}.dnav .btn{width:52px;font-size:22px;padding:6px}
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.ring{position:relative;display:flex;flex-direction:column;align-items:center}.ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.rbg{fill:none;stroke:var(--line);stroke-width:8}.rfg{fill:none;stroke-width:8;stroke-linecap:round}
+.ring b{position:absolute;top:26px;font-size:14px}.ring span{font-size:12.5px;color:var(--mute)}
+.glasses{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;font-size:24px}.gl{opacity:.2;filter:grayscale(1)}.gl.on{opacity:1;filter:none}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.mood{border:2px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;padding:8px 0;font:600 11.5px system-ui;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.mood span{font-size:26px}.mood.on{border-color:var(--c);color:var(--ink)}
+.wnote{align-self:end}.tick{display:flex;gap:8px;align-items:center;font-size:14.5px;color:var(--ink)}.tick input{width:20px;height:20px;accent-color:var(--c)}
+.gym{border-left:5px solid #d8343a}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font:600 14px system-ui;color:var(--mute);cursor:pointer}.seg button.on{background:var(--card);color:var(--ink)}
+.avg{float:right;font-size:13px;color:var(--mute);font-weight:600}
+.chart{width:100%;height:auto;display:block}.chart .axis{stroke:var(--line)}.chart .goal{stroke:var(--mute);stroke-dasharray:4 4;opacity:.7}.chart .gt,.chart .lab{font-size:10px;fill:var(--mute)}
+.mstrip{display:flex;flex-wrap:wrap;gap:4px;font-size:20px}.mstrip span{min-width:24px;text-align:center;color:var(--mute)}
+.times{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-weight:600}.tchip button{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer}
+</style></head>
+<body><header><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
+<main id="view"></main><nav><button data-tab="today"><span>❤️</span>Today</button><button data-tab="trends"><span>📈</span>Trends</button><button data-tab="goals"><span>🎯</span>Goals</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
+<script>const KEY='nana-health-v1',GYM='goalgym-v1';let st;
+const blank=()=>({days:{},goals:{water:8,glass:250,steps:8000,sleep:8,weight:null},remind:['09:00','11:00','13:00','15:00','17:00','19:00'],toGym:true});
+try{st=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{});st.goals=Object.assign(blank().goals,st.goals)}catch(e){st=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Could not save – storage full?')}};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date()),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ds(d)};
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const num=v=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?v:null};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2300)}
+const D=s=>st.days[s]=st.days[s]||{};
+let tab='today',cur=today(),range=7;
+const MOODS=['😫','😕','😐','🙂','😄'],MOODN=['Awful','Low','OK','Good','Great'];
+
+// --- Nana Gym link (works when both apps share storage, e.g. Android Chrome) ---
+function gym(){try{const g=JSON.parse(localStorage.getItem(GYM));return g&&typeof g==='object'?g:null}catch(e){return null}}
+function gymWeek(g){const t=new Date();const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const m=ds(mon);return(g.sessions||[]).filter(s=>s.d>=m&&s.d<=today())}
+function gymWeight(g){const e=g&&g.goals&&g.goals.weight&&g.goals.weight.entries;return e&&e.length?e[e.length-1]:null}
+function pushGymWeight(d,v){const g=gym();if(!g)return false;g.goals=g.goals||{};const w=g.goals.weight=g.goals.weight||{};w.entries=(w.entries||[]).filter(x=>x.d!==d);w.entries.push({d,v});w.entries.sort((a,b)=>a.d<b.d?-1:1);if(w.from==null){w.from=v;w.since=d}try{localStorage.setItem(GYM,JSON.stringify(g));return true}catch(e){return false}}
+
+function ring(p,col,label,val){p=Math.max(0,Math.min(1,p||0));const r=34,c=2*Math.PI*r;return`<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" class="rbg"/><circle cx="42" cy="42" r="${r}" stroke="${col}" stroke-dasharray="${c*p} ${c}" class="rfg"/></svg><b>${val}</b><span>${label}</span></div>`}
+function lastWeight(before){const ks=Object.keys(st.days).filter(k=>k<=before&&st.days[k].kg!=null).sort();return ks.length?{d:ks[ks.length-1],v:st.days[ks[ks.length-1]].kg}:null}
+function todayV(){const d=D(cur),G=st.goals,w=d.water||0,isT=cur===today(),g=gym();
+ const lw=lastWeight(cur);
+ return`<div class="dnav"><button class="btn" data-go="prevd">‹</button><b>${isT?'Today':nice(cur)}</b><button class="btn" data-go="nextd" ${isT?'disabled':''}>›</button></div>
+ <section class="card rings">${ring(w/G.water,'#2f80ed','water',w+'/'+G.water)}${ring((d.sleep||0)/G.sleep,'#7b61ff','sleep',d.sleep!=null?d.sleep+'h':'–')}${ring((d.steps||0)/G.steps,'#1f9d55','steps',d.steps!=null?(d.steps>=1000?Math.round(d.steps/100)/10+'k':d.steps):'–')}${ring(d.mood?d.mood/5:0,'#e0566f','mood',d.mood?MOODS[d.mood-1]:'–')}</section>
+ <section class="card"><h2>💧 Water</h2><p class="help">${w} of ${G.water} glasses (${w*G.glass} ml of ${G.water*G.glass} ml)</p>
+  <div class="glasses">${Array.from({length:Math.max(G.water,w)},(_,i)=>`<span class="gl ${i<w?'on':''}">💧</span>`).join('')}</div>
+  <div class="row"><button class="btn" data-go="w-">− Glass</button><button class="btn pri" data-go="w+">+ Glass</button></div></section>
+ <section class="card"><h2>😴 Sleep</h2><div class="two"><label>Hours slept<input id="sl" type="number" inputmode="decimal" step="0.5" min="0" max="16" value="${d.sleep??''}" placeholder="e.g. 7.5"></label><label>How well?<select id="sq"><option value="">–</option>${['Very poor','Poor','OK','Good','Very good'].map((x,i)=>`<option value="${i+1}" ${d.sq==i+1?'selected':''}>${x}</option>`).join('')}</select></label></div></section>
+ <section class="card"><h2>👟 Steps</h2><label>Steps today (from your phone's health app or watch)<input id="stp" type="number" inputmode="numeric" min="0" value="${d.steps??''}" placeholder="e.g. 8500"></label></section>
+ <section class="card"><h2>⚖️ Weight</h2><div class="two"><label>Weight (kg)<input id="kg" type="number" inputmode="decimal" step="0.1" value="${d.kg??''}" placeholder="${lw&&lw.d!==cur?'last: '+lw.v:'e.g. 92.5'}"></label><div class="wnote">${weightNote(cur)}</div></div>
+  ${g?`<label class="tick"><input type="checkbox" id="toGym" ${st.toGym?'checked':''}> Also save my weight in Nana Gym</label>`:''}</section>
+ <section class="card"><h2>How do you feel?</h2><div class="moods">${MOODS.map((m,i)=>`<button class="mood ${d.mood===i+1?'on':''}" data-mood="${i+1}"><span>${m}</span>${MOODN[i]}</button>`).join('')}</div>
+  <label>Notes<textarea id="nt" rows="2" placeholder="Headache, ate late, great workout…">${esc(d.note||'')}</textarea></label></section>
+ ${gymCard(g)}`}
+function weightNote(s){const all=Object.keys(st.days).filter(k=>st.days[k].kg!=null).sort();if(!all.length)return'<span class="help">Weigh in once a week, same time of day.</span>';
+ const first=st.days[all[0]].kg,last=st.days[all[all.length-1]].kg,ch=Math.round((last-first)*10)/10,G=st.goals.weight;
+ return`<span class="help">${all.length>1?`${ch<=0?'▼':'▲'} ${Math.abs(ch)} kg since ${nice(all[0])}`:'First weigh-in saved'}${G?`<br>Goal ${G} kg – ${Math.abs(Math.round((last-G)*10)/10)} kg to go`:''}</span>`}
+function gymCard(g){if(!g)return`<section class="card gym"><h2>🏋️ Nana Gym</h2><p class="help">Nana Gym's data isn't on this phone yet, or your phone keeps each home-screen app separate (iPhones do). Your health log still works on its own.</p></section>`;
+ const wk=gymWeek(g),gw=gymWeight(g),days=(g.gdays||[1,3,5]);
+ return`<section class="card gym"><h2>🏋️ From Nana Gym</h2><p><b>${wk.length}</b> workout${wk.length===1?'':'s'} this week${wk.length?' ('+wk.map(s=>new Date(s.d+'T12:00').toLocaleDateString('en-GB',{weekday:'short'})).join(', ')+')':''} · plan ${days.length} days</p>${gw?`<p class="help">Last weight in Nana Gym: ${gw.v} kg on ${nice(gw.d)}</p>`:''}</section>`}
+function series(key,n){const out=[];for(let i=n-1;i>=0;i--){const s=addD(today(),-i),d=st.days[s]||{};out.push({s,v:d[key]??null})}return out}
+function bars(data,goal,col,unit,fmt){const W=340,H=150,P=40,max=Math.max(goal||0,...data.map(x=>x.v||0))*1.1||1,bw=(W-P)/data.length;
+ const y=v=>H-18-(v/max)*(H-30);
+ return`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">${goal?`<line x1="${P}" x2="${W}" y1="${y(goal)}" y2="${y(goal)}" class="goal"/><text x="${W-2}" y="${y(goal)-4}" class="gt" text-anchor="end">goal ${goal}</text>`:''}
+ <line x1="${P}" x2="${W}" y1="${H-18}" y2="${H-18}" class="axis"/>
+ ${data.map((x,i)=>{const h=x.v?Math.max(2,(H-18)-y(x.v)):0,X=P+i*bw+bw*0.18;return`<g><title>${nice(x.s)}: ${x.v==null?'no entry':fmt(x.v)+' '+unit}</title>${x.v?`<rect x="${X}" y="${y(x.v)}" width="${bw*0.64}" height="${h}" rx="3" fill="${col}" opacity="${goal&&x.v<goal?0.55:1}"/>`:''}${data.length<=14||i%5===0?`<text x="${X+bw*0.32}" y="${H-4}" class="lab" text-anchor="middle">${data.length<=7?new Date(x.s+'T12:00').toLocaleDateString('en-GB',{weekday:'narrow'}):new Date(x.s+'T12:00').getDate()}</text>`:''}</g>`}).join('')}
+ <text x="${P-4}" y="${y(max/1.1)+4}" class="lab" text-anchor="end">${fmt(Math.round(max/1.1))}</text></svg>`}
+function line(data,col){const pts=data.filter(x=>x.v!=null);if(pts.length<2)return'<p class="help">Log your weight on 2 or more days to see the line.</p>';
+ const W=340,H=150,P=34,vs=pts.map(x=>x.v),mn=Math.min(...vs)-0.5,mx=Math.max(...vs)+0.5,n=data.length;
+ const X=i=>P+i*(W-P-8)/(n-1),Y=v=>10+(mx-v)/(mx-mn)*(H-34);
+ const ip=data.map((x,i)=>x.v!=null?[X(i),Y(x.v),x]:null).filter(Boolean);
+ return`<svg viewBox="0 0 ${W} ${H}" class="chart"><line x1="${P}" x2="${W}" y1="${H-18}" y2="${H-18}" class="axis"/><text x="${P-4}" y="${Y(mx-0.5)+4}" class="lab" text-anchor="end">${(mx-0.5).toFixed(1)}</text><text x="${P-4}" y="${Y(mn+0.5)+4}" class="lab" text-anchor="end">${(mn+0.5).toFixed(1)}</text>
+ <polyline fill="none" stroke="${col}" stroke-width="2" points="${ip.map(p=>p[0]+','+p[1]).join(' ')}"/>${ip.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"><title>${nice(p[2].s)}: ${p[2].v} kg</title></circle>`).join('')}</svg>`}
+const avg=a=>{const v=a.map(x=>x.v).filter(x=>x!=null);return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:null};
+function trendsV(){const G=st.goals,w=series('water',range),s=series('sleep',range),p=series('steps',range),k=series('kg',range==7?30:range),m=series('mood',range);
+ const streak=(()=>{let n=0,d=today();if(!(D(d).water>=G.water))d=addD(d,-1);while((st.days[d]||{}).water>=G.water){n++;d=addD(d,-1)}return n})();
+ return`<div class="seg">${[[7,'7 days'],[30,'30 days'],[90,'90 days']].map(([v,l])=>`<button class="${range===v?'on':''}" data-range="${v}">${l}</button>`).join('')}</div>
+ <section class="card"><h2>💧 Water <span class="avg">avg ${avg(w)??'–'} glasses</span></h2>${bars(w,G.water,'#2f80ed','glasses',x=>x)}<p class="help">🔥 ${streak} day${streak===1?'':'s'} in a row hitting your water goal</p></section>
+ <section class="card"><h2>😴 Sleep <span class="avg">avg ${avg(s)??'–'} h</span></h2>${bars(s,G.sleep,'#7b61ff','hours',x=>x)}</section>
+ <section class="card"><h2>👟 Steps <span class="avg">avg ${avg(p)!=null?Math.round(avg(p)).toLocaleString('en-GB'):'–'}</span></h2>${bars(p,G.steps,'#1f9d55','steps',x=>Math.round(x).toLocaleString('en-GB'))}</section>
+ <section class="card"><h2>⚖️ Weight <span class="avg">${range==7?'last 30 days':''}</span></h2>${line(k,'#e0566f')}</section>
+ <section class="card"><h2>🙂 Mood <span class="avg">avg ${avg(m)?MOODS[Math.round(avg(m))-1]:'–'}</span></h2><div class="mstrip">${m.map(x=>`<span title="${nice(x.s)}">${x.v?MOODS[x.v-1]:'·'}</span>`).join('')}</div></section>`}
+function goalsV(){const G=st.goals;return`<section class="card"><h2>🎯 My goals</h2>
+ <div class="two"><label>Glasses of water a day<input id="gw" type="number" inputmode="numeric" value="${G.water}"></label><label>Glass size (ml)<input id="gg" type="number" inputmode="numeric" value="${G.glass}"></label>
+ <label>Steps a day<input id="gs" type="number" inputmode="numeric" value="${G.steps}"></label><label>Sleep (hours)<input id="gsl" type="number" inputmode="decimal" step="0.5" value="${G.sleep}"></label>
+ <label>Goal weight (kg)<input id="gk" type="number" inputmode="decimal" step="0.1" value="${G.weight??''}" placeholder="optional"></label></div>
+ <button class="btn pri wide" data-go="saveg">Save goals</button><p class="help">Adults are usually advised about 6–8 glasses of fluid a day and 7–9 hours of sleep. Ask your GP if you have a health condition.</p></section>
+ <section class="card"><h2>⏰ Water reminders</h2><p class="help">Adds repeating reminders to your phone's calendar, so they work even when the app is closed.</p>
+ <div class="times">${st.remind.map((t,i)=>`<span class="tchip">${t}<button data-rmt="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>
+ <div class="two"><input id="nt2" type="time" value="21:00"><button class="btn" data-go="addt">Add time</button></div>
+ <button class="btn pri wide" data-go="ics">Add reminders to my calendar</button></section>
+ <section class="card"><h2>💾 Backup</h2><p class="help">Your data is saved only on this phone. Make a backup file now and then.</p><div class="row"><button class="btn" data-go="exp">Save backup</button><label class="btn" style="text-align:center">Restore<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>`}
+function shareV(){return`<section class="card center"><h2>Share Nana Health</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/nana-health/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
+ <section class="card"><h2>About</h2><p class="help">A simple daily check-in for water, sleep, steps, weight and mood. Works offline, no login – everything stays on this phone. Not medical advice.</p></section>`}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('view').innerHTML=tab==='today'?todayV():tab==='trends'?trendsV():tab==='goals'?goalsV():shareV()}
+function saveFile(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({files:[f],title:name}).catch(()=>{});return}
+ if(type==='text/calendar'&&/iPhone|iPad/i.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(text);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function ics(){const t=today().replace(/-/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nana Health//EN','CALSCALE:GREGORIAN'];
+ st.remind.forEach((h,i)=>{const hm=h.replace(':','')+'00';L.push('BEGIN:VEVENT',`UID:nana-water-${i}-${hm}@nana-health`,`DTSTAMP:${t}T000000Z`,`DTSTART;TZID=Europe/London:${t}T${hm}`,`DURATION:PT5M`,'RRULE:FREQ=DAILY','SUMMARY:💧 Drink a glass of water','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Drink a glass of water','TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+ L.push('END:VCALENDAR');return L.join('\r\n')}
+function saveField(id,val){const d=D(cur);if(val===''||val==null)delete d[id];else d[id]=val;save()}
+document.addEventListener('change',e=>{const el=e.target,v=el.value;
+ if(el.id==='sl')saveField('sleep',num(v));else if(el.id==='sq')saveField('sq',v?+v:null);else if(el.id==='stp')saveField('steps',num(v)!=null?Math.round(num(v)):null);
+ else if(el.id==='kg'){const k=num(v);saveField('kg',k);if(k!=null&&st.toGym&&gym()){if(pushGymWeight(cur,k))toast('Weight saved here and in Nana Gym')}else toast('Saved')}
+ else if(el.id==='toGym'){st.toGym=el.checked;save()}else if(el.id==='nt')saveField('note',v.trim()||null);
+ else if(el.id==='imp'&&el.files[0]){el.files[0].text().then(t=>{try{const j=JSON.parse(t);if(j.kind!=='nana-health')throw 0;st=Object.assign(blank(),j.data);save();render();toast('Backup restored')}catch(x){toast('That is not a Nana Health backup')}})}
+ if(['sl','sq','stp'].includes(el.id))toast('Saved');if(tab==='today'&&['sl','stp','sq'].includes(el.id))render()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
+ if(b.dataset.mood){const d=D(cur),m=+b.dataset.mood;d.mood=d.mood===m?undefined:m;save();render();return}
+ if(b.dataset.range){range=+b.dataset.range;render();return}
+ if(b.dataset.rmt){st.remind.splice(+b.dataset.rmt,1);save();render();return}
+ const g=b.dataset.go;if(!g)return;const d=D(cur);
+ if(g==='w+'){d.water=(d.water||0)+1;save();render();if(d.water===st.goals.water)toast('🎉 Water goal reached!')}
+ else if(g==='w-'){d.water=Math.max(0,(d.water||0)-1);save();render()}
+ else if(g==='prevd'){cur=addD(cur,-1);render()}else if(g==='nextd'){if(cur<today())cur=addD(cur,1);render()}
+ else if(g==='saveg'){const G=st.goals;G.water=Math.max(1,Math.round(num($('gw').value)||8));G.glass=Math.round(num($('gg').value)||250);G.steps=Math.round(num($('gs').value)||8000);G.sleep=num($('gsl').value)||8;G.weight=num($('gk').value);save();toast('Goals saved');render()}
+ else if(g==='addt'){const t=$('nt2').value;if(t&&!st.remind.includes(t)){st.remind.push(t);st.remind.sort();save();render()}}
+ else if(g==='ics'){if(!st.remind.length){toast('Add a time first');return}saveFile('Nana-Health-water-reminders.ics',ics(),'text/calendar')}
+ else if(g==='exp'){saveFile('Nana-Health-backup-'+today()+'.json',JSON.stringify({kind:'nana-health',saved:new Date().toISOString(),data:st}),'application/json')}
+ else if(g==='share'){navigator.share({title:'Nana Health',url:'https://stevenmitogo-nana.github.io/nana-health/'}).catch(()=>{})}});
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body></html>
