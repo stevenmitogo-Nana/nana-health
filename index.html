@@ -44,6 +44,9 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .chart{width:100%;height:auto;display:block}.chart .axis{stroke:var(--line)}.chart .goal{stroke:var(--mute);stroke-dasharray:4 4;opacity:.7}.chart .gt,.chart .lab{font-size:10px;fill:var(--mute)}
 .mstrip{display:flex;flex-wrap:wrap;gap:4px;font-size:20px}.mstrip span{min-width:24px;text-align:center;color:var(--mute)}
 .times{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-weight:600}.tchip button{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer}
+
+.addcal{display:inline-flex;align-items:center;gap:4px;padding:10px 14px;margin:4px 6px 4px 0;border-radius:999px;background:#2f80ed;color:#fff;font-weight:700;text-decoration:none}
+.addcal:active{opacity:.8}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
 <main id="view"></main><nav><button data-tab="today"><span>❤️</span>Today</button><button data-tab="trends"><span>📈</span>Trends</button><button data-tab="goals"><span>🎯</span>Goals</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
@@ -125,11 +128,11 @@ function shareV(){return`<section class="card center"><h2>Share Nana Health</h2>
  <section class="card"><h2>About</h2><p class="help">A simple daily check-in for water, sleep, steps, weight and mood. Works offline, no login – everything stays on this phone. Not medical advice.</p></section>`}
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('view').innerHTML=tab==='today'?todayV():tab==='trends'?trendsV():tab==='goals'?goalsV():shareV()}
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),AND=/Android/i.test(navigator.userAgent);
-const hm4=t=>t.replace(':','');
+const hm4=t=>t.replace(':',''),hh=t=>{let[h,m]=t.split(':').map(Number);m=m<15?0:m<45?30:60;if(m===60){h=(h+1)%24;m=0}return String(h).padStart(2,'0')+(m?'30':'00')};
 function gcalURL(t){const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),[h,m]=t.split(':').map(Number),e=new Date(2000,0,1,h,m+5),es=String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0');
  return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('💧 Drink a glass of water')+'&details='+encodeURIComponent('Nana Health water reminder')+'&dates='+ds+'T'+hm4(t)+'00/'+ds+'T'+es+'00&ctz=Europe/London&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
-function iosLinks(){return`<p class="help"><b>iPhone:</b> tap each time below. Your calendar opens – tap <b>Add All</b> (or Add to Calendar). Do it once per time.</p><div class="times">${st.remind.map(t=>`<a class="tchip" style="text-decoration:none" target="_blank" rel="noopener" href="ics/water-${hm4(t)}.ics">➕ ${t}</a>`).join('')}</div>`}
-function andLinks(){return`<p class="help"><b>Android:</b> tap each time below. Google Calendar opens with a daily repeating event – tap <b>Save</b>. Do it once per time. In the event, set the notification to <b>At time of event</b> if it isn't already.</p><div class="times">${st.remind.map(t=>`<a class="tchip" style="text-decoration:none" target="_blank" rel="noopener" href="${gcalURL(t)}">➕ ${t}</a>`).join('')}</div>`}
+function iosLinks(){return`<p class="help"><b>iPhone:</b> tap each time below. Your calendar opens – tap <b>Add All</b> (or Add to Calendar). Do it once per time.</p><div class="times">${st.remind.map(t=>`<a class="addcal" target="_blank" rel="noopener" href="ics/water-${hh(t)}.ics">➕ ${t}</a>`).join('')}</div>`}
+function andLinks(){return`<p class="help"><b>Android:</b> tap each time below. Google Calendar opens with a daily repeating event – tap <b>Save</b>. Do it once per time. In the event, set the notification to <b>At time of event</b> if it isn't already.</p><div class="times">${st.remind.map(t=>`<a class="addcal" target="_blank" rel="noopener" href="${gcalURL(t)}">➕ ${t}</a>`).join('')}</div>`}
 function remindBtns(){if(!st.remind.length)return'<p class="help">Add a time first.</p>';
  const main=IOS?iosLinks():AND?andLinks():'<button class="btn pri wide" data-go="ics">Download calendar file (all times)</button>';
  return main+`<details style="margin-top:10px"><summary class="help">Other phone or calendar?</summary>${IOS?'':iosLinks()}${AND?'':andLinks()}<p class="help"><b>Outlook, Samsung or computer calendar:</b> download one file with all your times and open it.</p><button class="btn wide" data-go="ics">Download calendar file (all times)</button></details>`}
