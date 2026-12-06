@@ -116,19 +116,28 @@ function goalsV(){const G=st.goals;return`<section class="card"><h2>🎯 My goal
  <label>Steps a day<input id="gs" type="number" inputmode="numeric" value="${G.steps}"></label><label>Sleep (hours)<input id="gsl" type="number" inputmode="decimal" step="0.5" value="${G.sleep}"></label>
  <label>Goal weight (kg)<input id="gk" type="number" inputmode="decimal" step="0.1" value="${G.weight??''}" placeholder="optional"></label></div>
  <button class="btn pri wide" data-go="saveg">Save goals</button><p class="help">Adults are usually advised about 6–8 glasses of fluid a day and 7–9 hours of sleep. Ask your GP if you have a health condition.</p></section>
- <section class="card"><h2>⏰ Water reminders</h2><p class="help">Adds repeating reminders to your phone's calendar, so they work even when the app is closed.</p>
+ <section class="card"><h2>⏰ Water reminders</h2><p class="help">Puts a daily reminder for each time into your phone's calendar, so your phone alerts you even when the app is closed.</p>
  <div class="times">${st.remind.map((t,i)=>`<span class="tchip">${t}<button data-rmt="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>
- <div class="two"><input id="nt2" type="time" value="21:00"><button class="btn" data-go="addt">Add time</button></div>
- <button class="btn pri wide" data-go="ics">Add reminders to my calendar</button></section>
+ <div class="two"><input id="nt2" type="time" step="1800" value="21:00"><button class="btn" data-go="addt">Add time</button></div>
+ ${remindBtns()}</section>
  <section class="card"><h2>💾 Backup</h2><p class="help">Your data is saved only on this phone. Make a backup file now and then.</p><div class="row"><button class="btn" data-go="exp">Save backup</button><label class="btn" style="text-align:center">Restore<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>`}
 function shareV(){return`<section class="card center"><h2>Share Nana Health</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/nana-health/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
  <section class="card"><h2>About</h2><p class="help">A simple daily check-in for water, sleep, steps, weight and mood. Works offline, no login – everything stays on this phone. Not medical advice.</p></section>`}
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('view').innerHTML=tab==='today'?todayV():tab==='trends'?trendsV():tab==='goals'?goalsV():shareV()}
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),AND=/Android/i.test(navigator.userAgent);
+const hm4=t=>t.replace(':','');
+function gcalURL(t){const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),[h,m]=t.split(':').map(Number),e=new Date(2000,0,1,h,m+5),es=String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0');
+ return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('💧 Drink a glass of water')+'&details='+encodeURIComponent('Nana Health water reminder')+'&dates='+ds+'T'+hm4(t)+'00/'+ds+'T'+es+'00&ctz=Europe/London&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
+function iosLinks(){return`<p class="help"><b>iPhone:</b> tap each time below. Your calendar opens – tap <b>Add All</b> (or Add to Calendar). Do it once per time.</p><div class="times">${st.remind.map(t=>`<a class="tchip" style="text-decoration:none" target="_blank" rel="noopener" href="ics/water-${hm4(t)}.ics">➕ ${t}</a>`).join('')}</div>`}
+function andLinks(){return`<p class="help"><b>Android:</b> tap each time below. Google Calendar opens with a daily repeating event – tap <b>Save</b>. Do it once per time. In the event, set the notification to <b>At time of event</b> if it isn't already.</p><div class="times">${st.remind.map(t=>`<a class="tchip" style="text-decoration:none" target="_blank" rel="noopener" href="${gcalURL(t)}">➕ ${t}</a>`).join('')}</div>`}
+function remindBtns(){if(!st.remind.length)return'<p class="help">Add a time first.</p>';
+ const main=IOS?iosLinks():AND?andLinks():'<button class="btn pri wide" data-go="ics">Download calendar file (all times)</button>';
+ return main+`<details style="margin-top:10px"><summary class="help">Other phone or calendar?</summary>${IOS?'':iosLinks()}${AND?'':andLinks()}<p class="help"><b>Outlook, Samsung or computer calendar:</b> download one file with all your times and open it.</p><button class="btn wide" data-go="ics">Download calendar file (all times)</button></details>`}
 function saveFile(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({files:[f],title:name}).catch(()=>{});return}
  if(type==='text/calendar'&&/iPhone|iPad/i.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(text);return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function ics(){const t=today().replace(/-/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nana Health//EN','CALSCALE:GREGORIAN'];
- st.remind.forEach((h,i)=>{const hm=h.replace(':','')+'00';L.push('BEGIN:VEVENT',`UID:nana-water-${i}-${hm}@nana-health`,`DTSTAMP:${t}T000000Z`,`DTSTART;TZID=Europe/London:${t}T${hm}`,`DURATION:PT5M`,'RRULE:FREQ=DAILY','SUMMARY:💧 Drink a glass of water','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Drink a glass of water','TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+ st.remind.forEach((h,i)=>{const hm=h.replace(':','')+'00';L.push('BEGIN:VEVENT',`UID:nana-water-${i}-${hm}@nana-health`,`DTSTAMP:${t}T000000Z`,`DTSTART:${t}T${hm}`,`DURATION:PT5M`,'RRULE:FREQ=DAILY','SUMMARY:💧 Drink a glass of water','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Drink a glass of water','TRIGGER:PT0M','END:VALARM','END:VEVENT')});
  L.push('END:VCALENDAR');return L.join('\r\n')}
 function saveField(id,val){const d=D(cur);if(val===''||val==null)delete d[id];else d[id]=val;save()}
 document.addEventListener('change',e=>{const el=e.target,v=el.value;
@@ -147,7 +156,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='w-'){d.water=Math.max(0,(d.water||0)-1);save();render()}
  else if(g==='prevd'){cur=addD(cur,-1);render()}else if(g==='nextd'){if(cur<today())cur=addD(cur,1);render()}
  else if(g==='saveg'){const G=st.goals;G.water=Math.max(1,Math.round(num($('gw').value)||8));G.glass=Math.round(num($('gg').value)||250);G.steps=Math.round(num($('gs').value)||8000);G.sleep=num($('gsl').value)||8;G.weight=num($('gk').value);save();toast('Goals saved');render()}
- else if(g==='addt'){const t=$('nt2').value;if(t&&!st.remind.includes(t)){st.remind.push(t);st.remind.sort();save();render()}}
+ else if(g==='addt'){let t=$('nt2').value;if(t){let[h,m]=t.split(':').map(Number);m=m<15?0:m<45?30:60;if(m===60){h=(h+1)%24;m=0}t=String(h).padStart(2,'0')+':'+(m?'30':'00')}if(t&&!st.remind.includes(t)){st.remind.push(t);st.remind.sort();save();render()}}
  else if(g==='ics'){if(!st.remind.length){toast('Add a time first');return}saveFile('Nana-Health-water-reminders.ics',ics(),'text/calendar')}
  else if(g==='exp'){saveFile('Nana-Health-backup-'+today()+'.json',JSON.stringify({kind:'nana-health',saved:new Date().toISOString(),data:st}),'application/json')}
  else if(g==='share'){navigator.share({title:'Nana Health',url:'https://stevenmitogo-nana.github.io/nana-health/'}).catch(()=>{})}});
