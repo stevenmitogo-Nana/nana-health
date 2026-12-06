@@ -47,6 +47,8 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 
 .addcal{display:inline-flex;align-items:center;gap:4px;padding:10px 14px;margin:4px 6px 4px 0;border-radius:999px;background:#2f80ed;color:#fff;font-weight:700;text-decoration:none}
 .addcal:active{opacity:.8}
+
+.snd{background:#f2f6fd;border-radius:12px;padding:10px 12px;margin:10px 0}.snd .row{display:flex;gap:10px;align-items:center;justify-content:space-between}.chk{display:flex;gap:8px;align-items:center;font-weight:600}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
 <main id="view"></main><nav><button data-tab="today"><span>❤️</span>Today</button><button data-tab="trends"><span>📈</span>Trends</button><button data-tab="goals"><span>🎯</span>Goals</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
@@ -122,7 +124,9 @@ function goalsV(){const G=st.goals;return`<section class="card"><h2>🎯 My goal
  <section class="card"><h2>⏰ Water reminders</h2><p class="help">Puts a daily reminder for each time into your phone's calendar, so your phone alerts you even when the app is closed.</p>
  <div class="times">${st.remind.map((t,i)=>`<span class="tchip">${t}<button data-rmt="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>
  <div class="two"><input id="nt2" type="time" step="1800" value="21:00"><button class="btn" data-go="addt">Add time</button></div>
- ${remindBtns()}</section>
+ <div class="snd"><b>🔔 Sound &amp; vibration</b><p class="help">When the app is open, it plays a chime${AND?' and vibrates':''} at each time. When it's closed, your calendar alert makes the sound – see the tip below.</p><div class="row"><label class="chk"><input type="checkbox" id="snd" ${st.sound!==false?'checked':''}> Chime in the app</label><button class="btn" data-go="testsnd">▶︎ Test</button></div></div>
+ ${remindBtns()}
+ <details style="margin-top:10px"><summary class="help"><b>Make sure the alert is loud</b></summary><p class="help"><b>iPhone:</b> Settings → Notifications → Calendar → turn on Allow Notifications, Sounds and Banners. Settings → Sounds &amp; Haptics → Calendar Alerts → pick a sound. Check the ring/silent switch isn't on silent.<br><br><b>Android:</b> Google Calendar → ☰ → Settings → General → Notifications → turn on, and set Sound and Vibrate. Phone not on Do Not Disturb.<br><br><b>Want a proper alarm instead?</b> In your phone's Clock app, add an alarm for each time, set to repeat every day, and name it "💧 Water".</p></details></section>
  <section class="card"><h2>💾 Backup</h2><p class="help">Your data is saved only on this phone. Make a backup file now and then.</p><div class="row"><button class="btn" data-go="exp">Save backup</button><label class="btn" style="text-align:center">Restore<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>`}
 function shareV(){return`<section class="card center"><h2>Share Nana Health</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/nana-health/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
  <section class="card"><h2>About</h2><p class="help">A simple daily check-in for water, sleep, steps, weight and mood. Works offline, no login – everything stays on this phone. Not medical advice.</p></section>`}
@@ -136,6 +140,14 @@ function andLinks(){return`<p class="help"><b>Android:</b> tap each time below. 
 function remindBtns(){if(!st.remind.length)return'<p class="help">Add a time first.</p>';
  const main=IOS?iosLinks():AND?andLinks():'<button class="btn pri wide" data-go="ics">Download calendar file (all times)</button>';
  return main+`<details style="margin-top:10px"><summary class="help">Other phone or calendar?</summary>${IOS?'':iosLinks()}${AND?'':andLinks()}<p class="help"><b>Outlook, Samsung or computer calendar:</b> download one file with all your times and open it.</p><button class="btn wide" data-go="ics">Download calendar file (all times)</button></details>`}
+let actx=null;
+function chime(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t0=actx.currentTime;[[880,0],[1175,.18],[1568,.36]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.5);o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.55)})}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}}
+let lastRing='';
+function checkRing(){if(st.sound===false||!st.remind.length)return;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),k=today()+' '+hm;
+ if(st.remind.includes(hm)&&lastRing!==k){lastRing=k;chime();toast('💧 Time for a glass of water!');if(document.hidden&&window.Notification&&Notification.permission==='granted'){try{navigator.serviceWorker.ready.then(r=>r.showNotification('💧 Time for a glass of water',{body:'Nana Health',vibrate:[300,150,300],tag:'water'}))}catch(e){}}}}
+setInterval(checkRing,15000);
+document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{once:true});
 function saveFile(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({files:[f],title:name}).catch(()=>{});return}
  if(type==='text/calendar'&&/iPhone|iPad/i.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(text);return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -146,7 +158,7 @@ function saveField(id,val){const d=D(cur);if(val===''||val==null)delete d[id];el
 document.addEventListener('change',e=>{const el=e.target,v=el.value;
  if(el.id==='sl')saveField('sleep',num(v));else if(el.id==='sq')saveField('sq',v?+v:null);else if(el.id==='stp')saveField('steps',num(v)!=null?Math.round(num(v)):null);
  else if(el.id==='kg'){const k=num(v);saveField('kg',k);if(k!=null&&st.toGym&&gym()){if(pushGymWeight(cur,k))toast('Weight saved here and in Nana Gym')}else toast('Saved')}
- else if(el.id==='toGym'){st.toGym=el.checked;save()}else if(el.id==='nt')saveField('note',v.trim()||null);
+ else if(el.id==='toGym'){st.toGym=el.checked;save()}else if(el.id==='snd'){st.sound=el.checked;save();if(el.checked){chime();if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}}else if(el.id==='nt')saveField('note',v.trim()||null);
  else if(el.id==='imp'&&el.files[0]){el.files[0].text().then(t=>{try{const j=JSON.parse(t);if(j.kind!=='nana-health')throw 0;st=Object.assign(blank(),j.data);save();render();toast('Backup restored')}catch(x){toast('That is not a Nana Health backup')}})}
  if(['sl','sq','stp'].includes(el.id))toast('Saved');if(tab==='today'&&['sl','stp','sq'].includes(el.id))render()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -160,6 +172,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='prevd'){cur=addD(cur,-1);render()}else if(g==='nextd'){if(cur<today())cur=addD(cur,1);render()}
  else if(g==='saveg'){const G=st.goals;G.water=Math.max(1,Math.round(num($('gw').value)||8));G.glass=Math.round(num($('gg').value)||250);G.steps=Math.round(num($('gs').value)||8000);G.sleep=num($('gsl').value)||8;G.weight=num($('gk').value);save();toast('Goals saved');render()}
  else if(g==='addt'){let t=$('nt2').value;if(t){let[h,m]=t.split(':').map(Number);m=m<15?0:m<45?30:60;if(m===60){h=(h+1)%24;m=0}t=String(h).padStart(2,'0')+':'+(m?'30':'00')}if(t&&!st.remind.includes(t)){st.remind.push(t);st.remind.sort();save();render()}}
+ else if(g==='testsnd'){chime();toast('🔔 This is your water chime')}
  else if(g==='ics'){if(!st.remind.length){toast('Add a time first');return}saveFile('Nana-Health-water-reminders.ics',ics(),'text/calendar')}
  else if(g==='exp'){saveFile('Nana-Health-backup-'+today()+'.json',JSON.stringify({kind:'nana-health',saved:new Date().toISOString(),data:st}),'application/json')}
  else if(g==='share'){navigator.share({title:'Nana Health',url:'https://stevenmitogo-nana.github.io/nana-health/'}).catch(()=>{})}});
