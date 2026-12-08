@@ -49,6 +49,8 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .addcal:active{opacity:.8}
 
 .snd{background:#f2f6fd;border-radius:12px;padding:10px 12px;margin:10px 0}.snd .row{display:flex;gap:10px;align-items:center;justify-content:space-between}.chk{display:flex;gap:8px;align-items:center;font-weight:600}
+
+.wrow{display:grid;grid-template-columns:1.2fr .8fr 1.4fr;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.wrow b{text-align:right}.wrow .help{text-align:right;margin:0}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
 <main id="view"></main><nav><button data-tab="today"><span>❤️</span>Today</button><button data-tab="trends"><span>📈</span>Trends</button><button data-tab="goals"><span>🎯</span>Goals</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
@@ -108,9 +110,21 @@ function line(data,col){const pts=data.filter(x=>x.v!=null);if(pts.length<2)retu
  return`<svg viewBox="0 0 ${W} ${H}" class="chart"><line x1="${P}" x2="${W}" y1="${H-18}" y2="${H-18}" class="axis"/><text x="${P-4}" y="${Y(mx-0.5)+4}" class="lab" text-anchor="end">${(mx-0.5).toFixed(1)}</text><text x="${P-4}" y="${Y(mn+0.5)+4}" class="lab" text-anchor="end">${(mn+0.5).toFixed(1)}</text>
  <polyline fill="none" stroke="${col}" stroke-width="2" points="${ip.map(p=>p[0]+','+p[1]).join(' ')}"/>${ip.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"><title>${nice(p[2].s)}: ${p[2].v} kg</title></circle>`).join('')}</svg>`}
 const avg=a=>{const v=a.map(x=>x.v).filter(x=>x!=null);return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:null};
+
+function weekRep(){const t=today(),dow=(new Date().getDay()+6)%7,mon=addD(t,-dow),pmon=addD(mon,-7),G=st.goals;
+ const av=(a,b,k)=>{const v=[];for(let d=a;d<=b;d=addD(d,1)){const x=(st.days[d]||{})[k];if(x!=null)v.push(+x)}return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:null};
+ const rows=[['💧','Water','water',' glasses',G.water],['😴','Sleep','sleep','h',G.sleep],['👟','Steps','steps','',G.steps],['🙂','Mood','mood','/5',null]].map(([i,n,k,u,g])=>{const a=av(mon,t,k),b=av(pmon,addD(mon,-1),k);const ar=a==null?'':b==null?'':a>b?'▲':a<b?'▼':'=';const good=k==='mood'||k==='water'||k==='sleep'||k==='steps'?(a>b):false;
+  return`<div class="wrow"><span>${i} ${n}</span><b>${a==null?'–':(k==='steps'?Math.round(a).toLocaleString('en-GB'):a)+u}</b><span class="help">last week ${b==null?'–':(k==='steps'?Math.round(b).toLocaleString('en-GB'):b)+u} <span style="color:${ar==='▲'?'#1f9d55':ar==='▼'?'#d6345c':'inherit'}">${ar}</span></span></div>`}).join('');
+ // sleep vs mood over last 60 days
+ let hi=[],lo=[];for(let i=0;i<60;i++){const d=st.days[addD(t,-i)]||{};if(d.sleep!=null&&d.mood){(d.sleep>=7?hi:lo).push(d.mood)}}
+ const m=a=>a.reduce((p,c)=>p+c,0)/a.length;let tip='';
+ if(hi.length>=4&&lo.length>=4){const dm=m(hi)-m(lo);tip=dm>=0.4?`💡 On days you slept 7 h+ your mood is ${Math.round(dm*10)/10} points better. Sleep is working for you – protect it.`:dm<=-0.4?'💡 Your mood is not better after longer sleep – look at other things like food, stress or screen time.':'💡 Sleep and mood look similar for you so far – keep logging.'}
+ else tip='💡 Log sleep and mood for a couple of weeks and I\'ll show how sleep affects your mood.';
+ const g=gym(),wk=g?gymWeek(g).length:null;
+ return`<section class="card"><h2>📋 This week so far</h2><p class="help">Averages since Monday compared with last week.</p>${rows}${wk!=null?`<div class="wrow"><span>🏋️ Workouts</span><b>${wk}</b><span class="help">goal ${(g.gdays||[1,3,5]).length}</span></div>`:''}<p class="help" style="margin-top:8px">${tip}</p></section>`}
 function trendsV(){const G=st.goals,w=series('water',range),s=series('sleep',range),p=series('steps',range),k=series('kg',range==7?30:range),m=series('mood',range);
  const streak=(()=>{let n=0,d=today();if(!(D(d).water>=G.water))d=addD(d,-1);while((st.days[d]||{}).water>=G.water){n++;d=addD(d,-1)}return n})();
- return`<div class="seg">${[[7,'7 days'],[30,'30 days'],[90,'90 days']].map(([v,l])=>`<button class="${range===v?'on':''}" data-range="${v}">${l}</button>`).join('')}</div>
+ return weekRep()+`<div class="seg">${[[7,'7 days'],[30,'30 days'],[90,'90 days']].map(([v,l])=>`<button class="${range===v?'on':''}" data-range="${v}">${l}</button>`).join('')}</div>
  <section class="card"><h2>💧 Water <span class="avg">avg ${avg(w)??'–'} glasses</span></h2>${bars(w,G.water,'#2f80ed','glasses',x=>x)}<p class="help">🔥 ${streak} day${streak===1?'':'s'} in a row hitting your water goal</p></section>
  <section class="card"><h2>😴 Sleep <span class="avg">avg ${avg(s)??'–'} h</span></h2>${bars(s,G.sleep,'#7b61ff','hours',x=>x)}</section>
  <section class="card"><h2>👟 Steps <span class="avg">avg ${avg(p)!=null?Math.round(avg(p)).toLocaleString('en-GB'):'–'}</span></h2>${bars(p,G.steps,'#1f9d55','steps',x=>Math.round(x).toLocaleString('en-GB'))}</section>
