@@ -60,6 +60,7 @@ nav button{font-size:13px!important;min-height:56px;justify-content:center;posit
 .qk{padding:10px!important}.qk h3{margin:2px 4px 8px;font-size:15px}
 .menc{display:grid;gap:8px}.mcb{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:46px;font:15px system-ui,sans-serif;cursor:pointer}.mcb span{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px}.mcb.on span{background:var(--g);border-color:var(--g)}.mcb.on{border-color:var(--g)}
 .mg summary{font-weight:700;font-size:17px;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:30px;list-style:none}.mg summary::-webkit-details-marker{display:none}.mg summary::after{content:"›";margin-left:auto;transition:transform .2s;font-size:22px;color:var(--mute)}.mg[open] summary::after{transform:rotate(90deg)}.mgb{margin-top:8px;font-size:15.5px}.mgb h3{font-size:16px;margin:14px 0 4px}.mgb li{margin:4px 0}.mgb ul,.mgb ol{padding-left:20px;margin:6px 0}
+.bpin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.bpin label{display:flex;flex-direction:column;gap:4px;font-size:13px}.bpin input{width:100%;min-height:46px;font-size:18px}.bpres{border-radius:12px;padding:10px 12px;margin:8px 0;border-left:5px solid var(--g);background:rgba(31,157,85,.08)}.bpres>b{font-size:24px}.bpres span{color:var(--mute);font-size:13px;margin-left:6px}.bpres div{margin-top:4px;font-size:14.5px}.bp-h1{border-color:var(--a);background:rgba(217,138,0,.1)}.bp-h2,.bp-vh{border-color:var(--r);background:rgba(210,60,60,.1)}.bp-lo{border-color:#2f80ed;background:rgba(47,128,237,.08)}.bpl{list-style:none;padding:0;margin:6px 0}.bpl li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.bpl li span{flex:1;color:var(--mute);font-size:14px}.bpl .btn{min-height:36px;padding:4px 10px}
 </style></head>
 <body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
 <main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
@@ -98,6 +99,7 @@ function todayV(){const d=D(cur),G=st.goals,w=d.water||0,isT=cur===today(),g=gym
   ${g?`<label class="tick"><input type="checkbox" id="toGym" ${st.toGym?'checked':''}> Also save my weight in Nana Gym</label>`:''}</section>
  <section class="card"><h2>How do you feel?</h2><div class="moods">${MOODS.map((m,i)=>`<button class="mood ${d.mood===i+1?'on':''}" data-mood="${i+1}"><span>${m}</span>${MOODN[i]}</button>`).join('')}</div>
   <label>Notes<textarea id="nt" rows="2" placeholder="Headache, ate late, great workout…">${esc(d.note||'')}</textarea></label></section>
+ ${bpCard()}
  ${gymCard(g)}`}
 function weightNote(s){const all=Object.keys(st.days).filter(k=>st.days[k].kg!=null).sort();if(!all.length)return'<span class="help">Weigh in once a week, same time of day.</span>';
  const first=st.days[all[0]].kg,last=st.days[all[all.length-1]].kg,ch=Math.round((last-first)*10)/10,G=st.goals.weight;
@@ -242,6 +244,17 @@ function menV(){st.men=st.men||{};const k=wkKey(),done=st.men[k]||[],n=done.leng
  <section class="card"><h2>✅ This week</h2><p class="help">${n} of ${MENC.length} done · resets every Monday</p><div class="menc">${MENC.map(([id,l])=>`<button class="mcb ${done.includes(id)?'on':''}" data-menc="${id}" aria-pressed="${done.includes(id)}"><span>${done.includes(id)?'✔':''}</span>${l}</button>`).join('')}</div></section>
  ${MENG.map(([id,i,t,h])=>`<details class="card mg" ${st.menOpen===id?'open':''} data-mg="${id}"><summary><span>${i}</span>${t}</summary><div class="mgb">${h}</div></details>`).join('')}
  <p class="help center">General guidance, not medical advice. See your GP about anything that worries you.</p>`}
+
+// ===== Blood pressure log =====
+function bpCat(sy,di){if(sy>=180||di>=120)return['vh','Very high','Rest 5 minutes and measure again. If it is still this high – or you have chest pain, a bad headache, blurred vision, or feel confused or weak – call 999. Otherwise call 111 or your GP today.'];if(sy>=150||di>=95)return['h2','High','Book a GP or pharmacist check this week.'];if(sy>=135||di>=85)return['h1','A bit high','Keep checking for a week. If the average stays at 135/85 or above, see your GP or pharmacist.'];if(sy<90||di<60)return['lo','Low','Usually fine if you feel well. See a GP if you often feel dizzy or faint.'];return['ok','Healthy','Below 135/85 at home – keep it up.']}
+function bpCard(){const L=(st.bp||[]).slice(-30),last=L[L.length-1],wk=L.filter(r=>r.d>=addD(today(),-6)),av=wk.length?[Math.round(wk.reduce((a,r)=>a+r.s,0)/wk.length),Math.round(wk.reduce((a,r)=>a+r.di,0)/wk.length)]:null,c=last?bpCat(last.s,last.di):null;
+ return`<section class="card"><h2>🩺 Blood pressure</h2><p class="help">Top number = systolic, bottom = diastolic. Sit quietly for 5 minutes, arm resting at heart level. Take 2 readings a minute apart and log the second.</p>
+ <div class="bpin"><label>Top<input id="bps" type="number" inputmode="numeric" placeholder="128"></label><label>Bottom<input id="bpd" type="number" inputmode="numeric" placeholder="82"></label><label>Pulse<input id="bpp" type="number" inputmode="numeric" placeholder="70"></label></div>
+ <button class="btn pri wide" data-bp="save">Save reading</button>
+ ${last?`<div class="bpres bp-${c[0]}"><b>${last.s}/${last.di}</b>${last.p?` · pulse ${last.p}`:''} <span>${esc(last.d===today()?'today':nice(last.d))}</span><div><b>${c[1]}.</b> ${c[2]}</div></div>`:''}
+ ${av&&wk.length>1?`<p class="help">7-day average: <b>${av[0]}/${av[1]}</b> from ${wk.length} readings – ${bpCat(av[0],av[1])[1].toLowerCase()}.</p>`:''}
+ ${L.length>1?`<details><summary class="help">Recent readings</summary><ul class="bpl">${L.slice(-10).reverse().map((r,k)=>`<li><span>${esc(nice(r.d))}</span><b>${r.s}/${r.di}</b>${r.p?` <small>♥ ${r.p}</small>`:''}<button class="btn ghost" data-bp="del" data-k="${L.length-1-k}" aria-label="Delete reading">✕</button></li>`).join('')}</ul></details>`:''}
+ <p class="sub">Home readings: below 135/85 is the healthy target (NHS/NICE).</p></section>`}
 function moreV(){return`<section class="card"><h2>Where to?</h2>${hubO(HUBO)}</section>`}
 function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['trends', 'goals', 'men', 'share'].includes(h[0])),'sm')}</section>`}
 function navR(){const cur=NAVT.includes(tab)?tab:'more';const m=document.getElementById('mnav');if(m)m.innerHTML=NAVB.map(([t,i,l])=>`<button data-tab="${t}" class="${cur===t?'on':''}"><span>${i}</span>${l}</button>`).join('');const bk=document.getElementById('backb');if(bk)bk.hidden=NAVT.includes(tab)}
@@ -281,6 +294,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='backb'){tab=prevTab&&prevTab!==tab?prevTab:'today';render();scrollTo(0,0);return}
  if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
  if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
+ if(b.dataset.bp==='save'){const sy=+$('bps').value,di=+$('bpd').value,p=+$('bpp').value||null;if(!(sy>=60&&sy<=260&&di>=30&&di<=160&&sy>di)){toast('Check the numbers – top is the bigger one, e.g. 128/82');return}st.bp=st.bp||[];st.bp.push({d:today(),t:Date.now(),s:sy,di,p});st.bp=st.bp.slice(-200);save();render();const c=bpCat(sy,di);toast(c[1]+': '+sy+'/'+di);return}
+ if(b.dataset.bp==='del'){const L=(st.bp||[]).slice(-30),k=+b.dataset.k,r=L[k];if(r){const at=st.bp.lastIndexOf(r);if(at>=0)st.bp.splice(at,1);save();render()}return}
  if(b.dataset.menc){st.men=st.men||{};const k=wkKey(),a=st.men[k]=st.men[k]||[],id=b.dataset.menc,x=a.indexOf(id);x>=0?a.splice(x,1):a.push(id);Object.keys(st.men).sort().slice(0,-12).forEach(o=>delete st.men[o]);save();render();if(a.length===MENC.length)toast('Full week – well done 👊🏾');return}
  if(b.dataset.mood){const d=D(cur),m=+b.dataset.mood;d.mood=d.mood===m?undefined:m;save();render();return}
  if(b.dataset.range){range=+b.dataset.range;render();return}
