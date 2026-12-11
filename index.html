@@ -61,6 +61,8 @@ nav button{font-size:13px!important;min-height:56px;justify-content:center;posit
 .menc{display:grid;gap:8px}.mcb{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:46px;font:15px system-ui,sans-serif;cursor:pointer}.mcb span{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px}.mcb.on span{background:var(--g);border-color:var(--g)}.mcb.on{border-color:var(--g)}
 .mg summary{font-weight:700;font-size:17px;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:30px;list-style:none}.mg summary::-webkit-details-marker{display:none}.mg summary::after{content:"›";margin-left:auto;transition:transform .2s;font-size:22px;color:var(--mute)}.mg[open] summary::after{transform:rotate(90deg)}.mgb{margin-top:8px;font-size:15.5px}.mgb h3{font-size:16px;margin:14px 0 4px}.mgb li{margin:4px 0}.mgb ul,.mgb ol{padding-left:20px;margin:6px 0}
 .bpin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.bpin label{display:flex;flex-direction:column;gap:4px;font-size:13px}.bpin input{width:100%;min-height:46px;font-size:18px}.bpres{border-radius:12px;padding:10px 12px;margin:8px 0;border-left:5px solid var(--g);background:rgba(31,157,85,.08)}.bpres>b{font-size:24px}.bpres span{color:var(--mute);font-size:13px;margin-left:6px}.bpres div{margin-top:4px;font-size:14.5px}.bp-h1{border-color:var(--a);background:rgba(217,138,0,.1)}.bp-h2,.bp-vh{border-color:var(--r);background:rgba(210,60,60,.1)}.bp-lo{border-color:#2f80ed;background:rgba(47,128,237,.08)}.bpl{list-style:none;padding:0;margin:6px 0}.bpl li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.bpl li span{flex:1;color:var(--mute);font-size:14px}.bpl .btn{min-height:36px;padding:4px 10px}
+#bprep{display:none}#bprep.on{display:block;position:fixed;inset:0;z-index:9000;background:#fff;color:#111;overflow:auto;padding:12px}.bprbar{display:flex;gap:8px;position:sticky;top:0;background:#fff;padding-bottom:8px}.bprbar .btn{flex:1}.bprpage{font:14px/1.45 Arial,sans-serif;max-width:720px;margin:0 auto}.bprpage h1{font-size:20px;margin:6px 0 10px}.bprpage table{width:100%;border-collapse:collapse;margin:10px 0}.bprpage th,.bprpage td{border:1px solid #bbb;padding:5px 7px;text-align:left}.bprsum th{width:45%;background:#f3f3f3}.bprtab thead th{background:#f3f3f3}.bprnote{font-size:12px;color:#444}
+@media print{body.bpron>*:not(#bprep){display:none!important}#bprep.on{position:static;padding:0}.bprbar{display:none!important}}
 </style></head>
 <body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
 <main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
@@ -254,7 +256,22 @@ function bpCard(){const L=(st.bp||[]).slice(-30),last=L[L.length-1],wk=L.filter(
  ${last?`<div class="bpres bp-${c[0]}"><b>${last.s}/${last.di}</b>${last.p?` · pulse ${last.p}`:''} <span>${esc(last.d===today()?'today':nice(last.d))}</span><div><b>${c[1]}.</b> ${c[2]}</div></div>`:''}
  ${av&&wk.length>1?`<p class="help">7-day average: <b>${av[0]}/${av[1]}</b> from ${wk.length} readings – ${bpCat(av[0],av[1])[1].toLowerCase()}.</p>`:''}
  ${L.length>1?`<details><summary class="help">Recent readings</summary><ul class="bpl">${L.slice(-10).reverse().map((r,k)=>`<li><span>${esc(nice(r.d))}</span><b>${r.s}/${r.di}</b>${r.p?` <small>♥ ${r.p}</small>`:''}<button class="btn ghost" data-bp="del" data-k="${L.length-1-k}" aria-label="Delete reading">✕</button></li>`).join('')}</ul></details>`:''}
+ ${L.length?`<button class="btn wide" data-bp="report">📄 Report for my GP (PDF)</button>`:''}
  <p class="sub">Home readings: below 135/85 is the healthy target (NHS/NICE).</p></section>`}
+
+function bpReport(){const L=(st.bp||[]).filter(r=>r.d>=addD(today(),-29)).sort((a,b)=>a.t-b.t);if(!L.length){toast('No readings in the last 30 days');return}
+ const av=a=>a.length?[Math.round(a.reduce((x,r)=>x+r.s,0)/a.length),Math.round(a.reduce((x,r)=>x+r.di,0)/a.length)]:null,a30=av(L),a7=av(L.filter(r=>r.d>=addD(today(),-6))),pul=L.filter(r=>r.p),ap=pul.length?Math.round(pul.reduce((x,r)=>x+r.p,0)/pul.length):null;
+ const cnt={};L.forEach(r=>{const c=bpCat(r.s,r.di)[1];cnt[c]=(cnt[c]||0)+1});
+ const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ let o=document.getElementById('bprep');if(!o){o=document.createElement('div');o.id='bprep';document.body.appendChild(o)}
+ o.innerHTML=`<div class="bprbar"><button class="btn pri" data-bp="print">🖨️ Save as PDF / Print</button><button class="btn" data-bp="close">Close</button></div>
+ <div class="bprpage"><h1>Home blood pressure readings</h1>
+ <p><b>Name:</b> ______________________ &nbsp; <b>Date of birth:</b> ____________</p>
+ <p><b>Period:</b> ${esc(nice(L[0].d))} – ${esc(nice(L[L.length-1].d))} · <b>${L.length}</b> readings · upper-arm home monitor, seated after 5 minutes’ rest</p>
+ <table class="bprsum"><tr><th>Average (all readings)</th><td><b>${a30[0]}/${a30[1]}</b> mmHg</td></tr>${a7?`<tr><th>Average (last 7 days)</th><td><b>${a7[0]}/${a7[1]}</b> mmHg</td></tr>`:''}${ap?`<tr><th>Average pulse</th><td>${ap} bpm</td></tr>`:''}<tr><th>Highest</th><td>${Math.max(...L.map(r=>r.s))}/${Math.max(...L.map(r=>r.di))} mmHg</td></tr><tr><th>Lowest</th><td>${Math.min(...L.map(r=>r.s))}/${Math.min(...L.map(r=>r.di))} mmHg</td></tr><tr><th>Readings by level</th><td>${Object.entries(cnt).map(([k,v])=>esc(k)+': '+v).join(' · ')}</td></tr></table>
+ <table class="bprtab"><thead><tr><th>Date</th><th>Time</th><th>Systolic</th><th>Diastolic</th><th>Pulse</th></tr></thead><tbody>${L.map(r=>`<tr><td>${esc(nice(r.d))}</td><td>${r.t?tm(r.t):''}</td><td>${r.s}</td><td>${r.di}</td><td>${r.p||''}</td></tr>`).join('')}</tbody></table>
+ <p class="bprnote">Home target (NICE): average below 135/85 mmHg. Report made with Nana Health on ${esc(nice(today()))}.</p></div>`;
+ o.classList.add('on');document.body.classList.add('bpron');scrollTo(0,0)}
 function moreV(){return`<section class="card"><h2>Where to?</h2>${hubO(HUBO)}</section>`}
 function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['trends', 'goals', 'men', 'share'].includes(h[0])),'sm')}</section>`}
 function navR(){const cur=NAVT.includes(tab)?tab:'more';const m=document.getElementById('mnav');if(m)m.innerHTML=NAVB.map(([t,i,l])=>`<button data-tab="${t}" class="${cur===t?'on':''}"><span>${i}</span>${l}</button>`).join('');const bk=document.getElementById('backb');if(bk)bk.hidden=NAVT.includes(tab)}
@@ -295,6 +312,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
  if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
  if(b.dataset.bp==='save'){const sy=+$('bps').value,di=+$('bpd').value,p=+$('bpp').value||null;if(!(sy>=60&&sy<=260&&di>=30&&di<=160&&sy>di)){toast('Check the numbers – top is the bigger one, e.g. 128/82');return}st.bp=st.bp||[];st.bp.push({d:today(),t:Date.now(),s:sy,di,p});st.bp=st.bp.slice(-200);save();render();const c=bpCat(sy,di);toast(c[1]+': '+sy+'/'+di);return}
+ if(b.dataset.bp==='report'){bpReport();return}
+ if(b.dataset.bp==='print'){window.print();return}
+ if(b.dataset.bp==='close'){document.getElementById('bprep').classList.remove('on');document.body.classList.remove('bpron');render();return}
  if(b.dataset.bp==='del'){const L=(st.bp||[]).slice(-30),k=+b.dataset.k,r=L[k];if(r){const at=st.bp.lastIndexOf(r);if(at>=0)st.bp.splice(at,1);save();render()}return}
  if(b.dataset.menc){st.men=st.men||{};const k=wkKey(),a=st.men[k]=st.men[k]||[],id=b.dataset.menc,x=a.indexOf(id);x>=0?a.splice(x,1):a.push(id);Object.keys(st.men).sort().slice(0,-12).forEach(o=>delete st.men[o]);save();render();if(a.length===MENC.length)toast('Full week – well done 👊🏾');return}
  if(b.dataset.mood){const d=D(cur),m=+b.dataset.mood;d.mood=d.mood===m?undefined:m;save();render();return}
