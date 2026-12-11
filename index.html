@@ -352,6 +352,9 @@ var pt=0;new MutationObserver(function(){clearTimeout(pt);pt=setTimeout(place,80
 
 
 
+
+
+
 <script id="shop-js">window.SHOP={title:'Shop for your health',btn:'Shop: skin, hair & health',color:'#d6345c',bg:'var(--card,#fff)',ink:'var(--ink,#111)',where:function(){var h=[].slice.call(document.querySelectorAll('#view h2')).filter(function(x){return/Men’s guide|Where to\?/.test(x.textContent)})[0];return h?h.closest('section'):null},search:['boots','amazon','temu','hb'],
 intro:'Vitamins and the blood pressure monitor are best from a UK pharmacy or supermarket, so you know what’s inside. Skin and hair basics are fine online.',
 groups:[['Vitamins',null,[
@@ -371,7 +374,13 @@ groups:[['Vitamins',null,[
  {n:'100% pure henna (Lawsonia inermis)',t:'Ingredients must say only henna. Never “black henna”.',l:[['amazon','100% pure henna powder body art quality'],['hb','henna']]},
  {n:'100% pure indigo (Indigofera tinctoria)',t:'Used after henna to turn it black.',l:[['amazon','100% pure indigo powder hair'],['hb','indigo hair']]}]],
 ['Checks at home',null,[
- {n:'Upper-arm blood pressure monitor',t:'Pick one from the validated list (British and Irish Hypertension Society).',l:[['Validated monitors list','https://bihsoc.org/bp-monitors/for-home-use/','x'],['boots','upper arm blood pressure monitor']]}]]]};
+ {n:'Upper-arm blood pressure monitor',t:'Pick one from the validated list (British and Irish Hypertension Society).',l:[['Validated monitors list','https://bihsoc.org/bp-monitors/for-home-use/','x'],['boots','upper arm blood pressure monitor']]}]],
+['Books',null,[
+ {n:'Why We Sleep – Matthew Walker',t:'How sleep affects your body and mind.',l:[['amazon','Why We Sleep Matthew Walker'],['wob','Why We Sleep']]},
+ {n:'Outlive – Peter Attia',t:'Heart health, strength and living longer.',l:[['amazon','Outlive Peter Attia'],['wob','Outlive Attia']]},
+ {n:'Atomic Habits – James Clear',t:'Small daily habits that stick – great for health goals.',l:[['amazon','Atomic Habits'],['wob','Atomic Habits']]},
+ {n:'The Seven Principles for Making Marriage Work – John Gottman',t:'Research-based advice for a strong marriage.',l:[['amazon','Seven Principles for Making Marriage Work Gottman'],['wob','Seven Principles Marriage Gottman']]},
+ {n:'How to Talk So Kids Will Listen – Faber & Mazlish',t:'Practical parenting – fewer battles, better talks.',l:[['amazon','How to Talk So Kids Will Listen'],['wob','How to Talk So Kids Will Listen']]}]]]};
 /* Shop: buying links for the things each app talks about */
 (function(){var C=window.SHOP;if(!C)return;
 function E(){try{return!!(C.es&&C.es())}catch(e){return false}}
