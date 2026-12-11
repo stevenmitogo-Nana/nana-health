@@ -58,6 +58,8 @@ nav button{font-size:13px!important;min-height:56px;justify-content:center;posit
 .hubt{border:1px solid var(--line);background:var(--card);color:var(--ink,inherit);border-radius:14px;min-height:84px;padding:10px 6px;font:700 15.5px/1.2 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center}
 .hubt span{font-size:28px;line-height:1}.hubo.sm .hubt{min-height:66px;font-size:13.5px;gap:4px;padding:8px 2px}.hubo.sm .hubt span{font-size:22px}.hubt:active{transform:scale(.97)}
 .qk{padding:10px!important}.qk h3{margin:2px 4px 8px;font-size:15px}
+.menc{display:grid;gap:8px}.mcb{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:46px;font:15px system-ui,sans-serif;cursor:pointer}.mcb span{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px}.mcb.on span{background:var(--g);border-color:var(--g)}.mcb.on{border-color:var(--g)}
+.mg summary{font-weight:700;font-size:17px;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:30px;list-style:none}.mg summary::-webkit-details-marker{display:none}.mg summary::after{content:"›";margin-left:auto;transition:transform .2s;font-size:22px;color:var(--mute)}.mg[open] summary::after{transform:rotate(90deg)}.mgb{margin-top:8px;font-size:15.5px}.mgb h3{font-size:16px;margin:14px 0 4px}.mgb li{margin:4px 0}.mgb ul,.mgb ol{padding-left:20px;margin:6px 0}
 </style></head>
 <body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>Nana Health</h1></header>
 <main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
@@ -152,13 +154,69 @@ function goalsV(){const G=st.goals;return`<section class="card"><h2>🎯 My goal
 function shareV(){return`<section class="card center"><h2>Share Nana Health</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/nana-health/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
  <section class="card"><h2>About</h2><p class="help">A simple daily check-in for water, sleep, steps, weight and mood. Works offline, no login – everything stays on this phone. Not medical advice.</p></section>`}
 
-const NAVB=[['today', '❤️', 'Today'], ['trends', '📈', 'Trends'], ['goals', '🎯', 'Goals'], ['share', '📤', 'Share']],NAVT=NAVB.map(x=>x[0]),HUBO=[['trends', '📈', 'Trends'], ['goals', '🎯', 'Goals'], ['share', '📤', 'Share']];let prevTab='today';
+const NAVB=[['today', '❤️', 'Today'], ['trends', '📈', 'Trends'], ['goals', '🎯', 'Goals'], ['share', '📤', 'Share']],NAVT=NAVB.map(x=>x[0]),HUBO=[['trends', '📈', 'Trends'], ['goals', '🎯', 'Goals'], ['men', '👨🏾', 'Men’s guide'], ['share', '📤', 'Share']];let prevTab='today';
 function hubO(list,cls){return`<div class="hubo ${cls||''}" style="--hn:${Math.min(4,list.length)}">${list.map(([t,i,l])=>`<button class="hubt" data-tab="${t}"><span>${i}</span>${l}</button>`).join('')}</div>`}
+
+// ===== Men's guide: skin, vitamins, hair, health, dad, husband =====
+const MENG=[
+['skin','🧴','Skin care for Black skin',`<p>Black skin has more melanin, which gives some natural sun protection but also means it <b>marks easily</b>: spots, cuts and razor bumps can leave dark patches that take months to fade.</p>
+<ol><li><b>Morning:</b> rinse or wash with a gentle, fragrance-free cleanser. Harsh soaps strip the skin and make it ashy.</li>
+<li><b>Moisturise straight after the shower</b>, while the skin is still damp – shea butter, cocoa butter, jojoba or coconut oil are natural and work well. Don’t forget elbows, knees, heels and lips.</li>
+<li><b>Sunscreen SPF 30 on the face</b> on bright days, even in winter. It is the best way to stop dark marks getting darker.</li>
+<li><b>Night:</b> wash off the day and moisturise again.</li></ol>
+<h3>Razor bumps</h3><ul><li>Shave with the grain, never against it, and don’t pull the skin tight.</li><li>Wash with warm water first; use a single-blade razor or clippers with a guard and leave a little stubble.</li><li>Never pick or squeeze bumps or spots – that is what leaves dark marks.</li></ul>
+<h3>Watch out for</h3><ul><li><b>Skin-lightening creams</b> – many sold online contain mercury or strong steroids that damage the skin. Avoid them.</li><li><b>Raised, growing scars (keloids)</b> after cuts or piercings – see your GP early; they’re easier to treat when small.</li><li>A new or changing mole, or a dark line under a nail – get it checked. Skin cancer is rarer in Black skin but often found late.</li></ul>`],
+['vit','💊','Vitamins & food',`<h3>Vitamin D – the important one</h3><p>Dark skin makes less vitamin D from sunlight, so in the UK the NHS advises people with dark skin to take <b>10 micrograms (400 IU) of vitamin D every day, all year round</b>. You don’t need more than that unless a doctor says so.</p>
+<h3>Get the rest from real food</h3><ul><li><b>Oily fish</b> (sardines, mackerel, salmon) once a week – omega-3 for heart, brain and skin.</li><li><b>Leafy greens, beans and lentils</b> – iron, folate and magnesium.</li><li><b>Eggs, nuts and seeds</b> – zinc, protein and healthy fats for skin and hair.</li><li><b>Fruit and veg of different colours</b> – vitamins A and C.</li><li><b>Water</b> – most men need 6–8 glasses a day, more when training.</li></ul>
+<h3>Skip</h3><ul><li>“Testosterone boosters” and mega-dose vitamins – no good evidence, and some are harmful.</li><li>If you eat little meat, fish, eggs or dairy, ask a pharmacist about vitamin B12.</li></ul>`],
+['hair','💈','Hair & beard',`<ul><li><b>Moisture is everything.</b> Afro hair is naturally dry: spray with water, then seal with a light oil (jojoba, argan, coconut or shea).</li>
+<li><b>Wash gently</b> once a week or every two weeks with a sulphate-free shampoo, and use conditioner every time.</li>
+<li><b>Sleep on satin</b> – a durag, satin cap or satin pillowcase stops breakage and keeps waves in.</li>
+<li><b>Don’t pull it tight.</b> Tight braids, cornrows or locs, and lining up too often, can cause traction hair loss at the hairline. Give the edges a rest.</li>
+<li><b>Barber hygiene:</b> make sure clippers are cleaned between customers – it prevents skin infections and bumps on the back of the neck.</li>
+<li><b>Beard:</b> wash and condition it, use a few drops of beard oil daily, brush or comb downwards, and trim split ends.</li>
+<li>Sudden patchy hair loss, or an itchy flaky scalp that won’t settle, is worth a GP visit.</li></ul>`],
+['checks','🩺','Health checks that matter',`<p>Black men in the UK have a higher risk of some conditions that often have <b>no symptoms at first</b>. Catching them early makes a big difference.</p>
+<ul><li><b>Blood pressure:</b> higher risk for men of Black African and Caribbean heritage. Check it at least once a year – many pharmacies do it free.</li>
+<li><b>Type 2 diabetes:</b> the risk rises from about age 25 in Black African and Caribbean people, rather than 40. Keep your waist under 94 cm (37 in) and stay active.</li>
+<li><b>Prostate cancer:</b> 1 in 4 Black men will get it. From age 45, ask your GP about your risk and the PSA blood test – sooner if your dad or brother had it. See a GP any time if weeing changes or hurts.</li>
+<li><b>NHS Health Check:</b> free every 5 years from age 40 to 74 – blood pressure, cholesterol and diabetes risk in one appointment.</li>
+<li><b>Sickle cell:</b> find out if you carry the trait – it matters if you plan more children.</li>
+<li><b>Testicles:</b> check once a month in the shower for lumps or swelling.</li>
+<li><b>Teeth and eyes:</b> dentist every 6–12 months, eye test every 2 years.</li>
+<li><b>Mind:</b> stress, low mood or anger that won’t lift is not weakness. Talk to someone you trust or your GP. You can self-refer to NHS Talking Therapies.</li></ul>`],
+['dad','👨🏾‍👧','Being a good dad',`<ul><li><b>15 minutes a day, one-to-one, phone away.</b> Let them choose what you do. This matters more than big days out.</li>
+<li><b>Praise effort, not just results:</b> “You worked really hard on that.”</li>
+<li><b>Say “I love you” and “I’m proud of you” out loud</b> – often.</li>
+<li><b>Read together</b> or tell stories – including your own family story and where you come from. Speak your languages with them.</li>
+<li><b>Keep your promises.</b> If you can’t, explain and make it up.</li>
+<li><b>Stay calm when setting limits.</b> Get down to their level, be firm and kind, then move on. Shouting teaches shouting.</li>
+<li><b>Show feelings are OK</b> – let them see you deal with sadness or anger in a healthy way.</li>
+<li><b>Know their world:</b> their friends, teachers, what they’re worried about.</li>
+<li><b>Teach life skills:</b> cooking, fixing things, handling money, respect for women.</li>
+<li><b>Look after yourself</b> – your health is part of being there for them for a long time.</li></ul>`],
+['hus','💑','Being a good husband',`<ul><li><b>Listen first.</b> When she talks about a problem, ask “Do you want help, or do you want me to listen?”</li>
+<li><b>Share the load</b> – not just the housework but the thinking: appointments, school things, shopping lists. Notice what needs doing without being asked.</li>
+<li><b>Say thank you every day</b> for something specific.</li>
+<li><b>A date every week</b> – even at home after the kids are in bed. Phones away.</li>
+<li><b>Protect her rest.</b> Give her time for herself, her friends and her goals.</li>
+<li><b>Affection without expectation</b> – hugs, holding hands, a kiss goodbye.</li>
+<li><b>Argue fair:</b> no shouting, no name-calling, no bringing up the past. If it gets heated, say “Let’s take 20 minutes” and come back to it.</li>
+<li><b>Apologise properly:</b> “I’m sorry I … It made you feel … Next time I’ll …”</li>
+<li><b>Talk money together</b> openly – plans, worries and goals.</li>
+<li><b>Keep growing</b> – your own health, faith or values, and friendships make you a better partner.</li></ul>`]];
+const MENC=[['vitd','💊 Vitamin D every day'],['moist','🧴 Moisturised morning and night'],['water','💧 6–8 glasses of water most days'],['dadt','👨🏾‍👧 15 min one-to-one with my child, 5 days'],['date','💑 Date night (even at home)'],['thanks','🙏 Thanked my wife for something specific every day'],['share','🧺 Did a job at home without being asked'],['move','🏃🏾 150 min of movement this week'],['bp','🩺 Checked my blood pressure this month']];
+const wkKey=()=>{const t=new Date(),m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7));return ds(m)};
+function menV(){st.men=st.men||{};const k=wkKey(),done=st.men[k]||[],n=done.length;
+ return`<section class="card"><h2>👨🏾 Men’s guide</h2><p class="help">Looking after your skin, hair and health – and being the dad and husband you want to be.</p></section>
+ <section class="card"><h2>✅ This week</h2><p class="help">${n} of ${MENC.length} done · resets every Monday</p><div class="menc">${MENC.map(([id,l])=>`<button class="mcb ${done.includes(id)?'on':''}" data-menc="${id}" aria-pressed="${done.includes(id)}"><span>${done.includes(id)?'✔':''}</span>${l}</button>`).join('')}</div></section>
+ ${MENG.map(([id,i,t,h])=>`<details class="card mg" ${st.menOpen===id?'open':''} data-mg="${id}"><summary><span>${i}</span>${t}</summary><div class="mgb">${h}</div></details>`).join('')}
+ <p class="help center">General guidance, not medical advice. See your GP about anything that worries you.</p>`}
 function moreV(){return`<section class="card"><h2>Where to?</h2>${hubO(HUBO)}</section>`}
-function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['trends', 'goals', 'share'].includes(h[0])),'sm')}</section>`}
+function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['trends', 'goals', 'men', 'share'].includes(h[0])),'sm')}</section>`}
 function navR(){const cur=NAVT.includes(tab)?tab:'more';const m=document.getElementById('mnav');if(m)m.innerHTML=NAVB.map(([t,i,l])=>`<button data-tab="${t}" class="${cur===t?'on':''}"><span>${i}</span>${l}</button>`).join('');const bk=document.getElementById('backb');if(bk)bk.hidden=NAVT.includes(tab)}
 function render(){navR();_render0();if(tab==='today')document.getElementById('view').insertAdjacentHTML('afterbegin',quickV())}
-function _render0(){$('view').innerHTML=tab==='more'?moreV():tab==='today'?todayV():tab==='trends'?trendsV():tab==='goals'?goalsV():shareV()}
+function _render0(){$('view').innerHTML=tab==='more'?moreV():tab==='today'?todayV():tab==='trends'?trendsV():tab==='goals'?goalsV():tab==='men'?menV():shareV()}
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),AND=/Android/i.test(navigator.userAgent);
 const hm4=t=>t.replace(':',''),hh=t=>{let[h,m]=t.split(':').map(Number);m=m<15?0:m<45?30:60;if(m===60){h=(h+1)%24;m=0}return String(h).padStart(2,'0')+(m?'30':'00')};
 function gcalURL(t){const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),[h,m]=t.split(':').map(Number),e=new Date(2000,0,1,h,m+5),es=String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0');
@@ -193,6 +251,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='backb'){tab=prevTab&&prevTab!==tab?prevTab:'today';render();scrollTo(0,0);return}
  if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
  if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
+ if(b.dataset.menc){st.men=st.men||{};const k=wkKey(),a=st.men[k]=st.men[k]||[],id=b.dataset.menc,x=a.indexOf(id);x>=0?a.splice(x,1):a.push(id);Object.keys(st.men).sort().slice(0,-12).forEach(o=>delete st.men[o]);save();render();if(a.length===MENC.length)toast('Full week – well done 👊🏾');return}
  if(b.dataset.mood){const d=D(cur),m=+b.dataset.mood;d.mood=d.mood===m?undefined:m;save();render();return}
  if(b.dataset.range){range=+b.dataset.range;render();return}
  if(b.dataset.rmt){st.remind.splice(+b.dataset.rmt,1);save();render();return}
@@ -208,6 +267,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='share'){navigator.share({title:'Nana Health',url:'https://stevenmitogo-nana.github.io/nana-health/'}).catch(()=>{})}});
 render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.mg&&d.open){st.menOpen=d.dataset.mg;save()}},true);
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 
