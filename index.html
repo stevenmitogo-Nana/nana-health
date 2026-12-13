@@ -432,7 +432,7 @@ groups:[['Vitamins',null,[
 function E(){try{return!!(C.es&&C.es())}catch(e){return false}}
 function L(en,es){return E()&&es?es:en}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var U={temu:['Temu','https://www.temu.com/search_result.html?search_key='],amazon:['Amazon','https://www.amazon.co.uk/s?k='],boots:['Boots','https://www.boots.com/sitesearch?searchTerm='],screwfix:['Screwfix','https://www.screwfix.com/search?search='],toolstation:['Toolstation','https://www.toolstation.com/search?q='],tesco:['Tesco','https://www.tesco.com/groceries/en-GB/search?query='],ocado:['Ocado','https://www.ocado.com/search?entry='],sains:['Sainsbury’s','https://www.sainsburys.co.uk/gol-ui/SearchResults/'],hb:['Holland & Barrett','https://www.hollandandbarrett.com/search?query='],pihut:['The Pi Hut','https://thepihut.com/search?q='],wob:['World of Books (used)','https://www.wob.com/en-gb/search?q='],waterstones:['Waterstones','https://www.waterstones.com/books/search/term/']};
+var U={temu:['Temu','https://www.temu.com/search_result.html?search_key='],amazon:['Amazon','https://www.amazon.co.uk/s?k='],boots:['Boots','https://www.boots.com/sitesearch?searchTerm='],screwfix:['Screwfix','https://www.screwfix.com/search?search='],toolstation:['Toolstation','https://www.toolstation.com/search?q='],tesco:['Tesco','https://www.tesco.com/groceries/en-GB/search?query='],ocado:['Ocado','https://www.ocado.com/search?entry='],sains:['Sainsbury’s','https://www.sainsburys.co.uk/gol-ui/SearchResults/'],hb:['Holland & Barrett','https://www.hollandandbarrett.com/search?query='],pihut:['The Pi Hut','https://thepihut.com/search?q='],wob:['World of Books (used)','https://www.wob.com/en-gb/search?q='],waterstones:['Waterstones','https://www.waterstones.com/books/search/term/'],argos:['Argos','https://www.argos.co.uk/search/'],sportsdirect:['Sports Direct','https://www.sportsdirect.com/searchresults?descriptionfilter=']};
 function link(l){if(l.length===3&&!U[l[0]])return'<a class="shopl" href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">🛒 '+esc(l[0])+'</a>';var s=U[l[0]],q=l[1];if(!s)return'<a class="shopl" href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">🛒 '+esc(l[0])+'</a>';return'<a class="shopl" href="'+s[1]+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">🛒 '+s[0]+'</a>'}
 function body(){var h='<div class="shoph"><h2 style="margin:0">🛒 '+esc(L(C.title||'Shop',C.titleEs))+'</h2><button type="button" class="shopx" data-shop="close" aria-label="Close">✕</button></div>';
  if(C.intro)h+='<p class="shopn">'+esc(L(C.intro,C.introEs))+'</p>';
@@ -451,7 +451,47 @@ function place(){try{if(C.tile)return;var el=C.where();if(!el||el.querySelector(
 function tiles(){try{if(!C.tile)return;var sc=C.where&&C.where();[].forEach.call(document.querySelectorAll('.shopt'),function(x){if(!sc||!sc.contains(x))x.remove()});if(!sc)return;[].forEach.call(sc.querySelectorAll(C.tileSel||'.hubg,.hubo,.hubi,.tiles'),function(g){if(g.querySelector('.shopt'))return;var f=g.querySelector('button');if(!f)return;var b=document.createElement('button');b.type='button';b.className=f.className.replace(/\b(on|active|sel)\b/g,'')+' shopt';b.innerHTML='<span>🛒</span>'+esc(L('Shop','Tienda'));g.appendChild(b)})}catch(e){}}
 var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){place();tiles()},60)}).observe(document.body,{childList:true,subtree:true});setTimeout(function(){place();tiles()},300);
 })();
+</script><script id="shop-more">
+(function(){var C=window.SHOP;if(!C)return;
+C.title='Shop for your health';C.search=['boots','amazon','tesco','temu','hb'];
+C.intro='Everything Nana Health talks about, in one place. Each item says what to look for and why. ⭐ = start with these. Tap a shop to see the options – compare price, reviews and size before you buy.';
+var old={};C.groups.forEach(function(g){old[g[0]]=g});
+C.groups=[
+['⭐ Start here – the essentials',null,[
+ {n:'⭐ Vitamin D 10 micrograms (400 IU)',t:'The one supplement the NHS advises for everyone in the UK in autumn and winter (and all year if you are indoors a lot or have dark skin). One a day. Cheap own-brand is fine.',l:[['boots','vitamin d 10 micrograms'],['tesco','vitamin d 10ug'],['hb','vitamin d 400iu']]},
+ {n:'⭐ 1-litre water bottle with time marks',t:'Fill it twice a day for about 2 litres – the marks remind you to keep sipping. Choose stainless steel or BPA-free plastic with a leak-proof lid.',l:[['amazon','1 litre water bottle time marker stainless steel'],['temu','motivational water bottle time marker']]},
+ {n:'⭐ Digital bathroom scales',t:'For your weigh-ins. Basic and accurate is enough – the body-fat % on “smart” scales is only a rough guess. Weigh at the same time each morning.',l:[['amazon','digital bathroom scales'],['boots','digital bathroom scales']]},
+ {n:'⭐ Soft body tape measure',t:'For the waist check in “BMI & body check”. Measure halfway between your lowest rib and the top of your hip bone.',l:[['amazon','body tape measure retractable'],['temu','body measuring tape']]},
+ {n:'⭐ Upper-arm blood pressure monitor',t:'Upper-arm (not wrist). Pick a model from the validated list so the readings are accurate, and get the right cuff size for your arm.',l:[['Validated monitors list','https://bihsoc.org/bp-monitors/for-home-use/','x'],['boots','upper arm blood pressure monitor']]}]],
+['💧 Water & hydration',null,[
+ {n:'Oral rehydration sachets',t:'For after diarrhoea, vomiting or a very sweaty day – they replace salts and sugar, not just water. Keep a box at home.',l:[['boots','oral rehydration sachets'],['tesco','rehydration sachets']]},
+ {n:'Glass water jug with lid (for the fridge)',t:'A cold jug on the shelf makes drinking water easier than buying bottled. Add lemon, mint or cucumber for taste.',l:[['amazon','glass water jug with lid fridge'],['temu','glass water jug lid']]}]],
+['🩺 Checks at home',null,[
+ {n:'Digital thermometer',t:'For fevers – under the arm or in the mouth. Simple digital ones are accurate and cheap.',l:[['boots','digital thermometer'],['amazon','digital thermometer']]},
+ {n:'Pulse oximeter (optional)',t:'Clips on a finger to show oxygen level and pulse. Readings can be less accurate on darker skin – use it as a guide, never instead of a doctor.',l:[['boots','pulse oximeter'],['amazon','pulse oximeter finger']]}]],
+['😴 Sleep',null,[
+ {n:'Contoured sleep mask',t:'Blocks light so you fall asleep faster and wake less, especially on light summer mornings. The contoured shape doesn’t press on your eyes.',l:[['amazon','contoured sleep eye mask'],['temu','3d sleep eye mask']]},
+ {n:'Soft foam ear plugs',t:'If street noise or snoring wakes you. Roll thin, insert, hold for 20 seconds while they expand.',l:[['boots','foam ear plugs'],['amazon','foam ear plugs sleeping']]},
+ {n:'Sunrise alarm clock',t:'Wakes you with slowly brightening light – helps on dark UK winter mornings.',l:[['amazon','sunrise alarm clock'],['argos','sunrise alarm clock']]}]],
+['🚶 Steps & exercise',null,[
+ {n:'Cushioned walking or running shoes',t:'Good shoes make daily steps comfortable. Try them on in the afternoon (feet swell), leave a thumb’s width at the toe, and replace roughly every 500–800 km.',l:[['amazon','mens cushioned running shoes'],['sportsdirect','running shoes']]},
+ {n:'Resistance bands set',t:'For warm-ups, stretching and home workouts on days you can’t get to the gym. A set with different strengths and handles is most useful.',l:[['temu','resistance bands set with handles'],['amazon','resistance bands set']]}]],
+['🥗 Natural food',null,[
+ {n:'Glass meal-prep containers',t:'Cook once, take healthy lunches all week. Glass doesn’t hold smells and is free from plastic chemicals when you reheat.',l:[['amazon','glass meal prep containers'],['temu','glass meal prep containers']]},
+ {n:'Organic porridge oats',t:'Whole-grain breakfast that keeps you full and helps lower cholesterol. Buy plain – add your own fruit, not sugar.',l:[['tesco','organic porridge oats'],['ocado','organic porridge oats']]},
+ {n:'Organic lentils and dried beans',t:'Cheap, natural protein and fibre for soups and stews.',l:[['tesco','organic red lentils'],['ocado','organic dried beans']]},
+ {n:'Unsalted mixed nuts',t:'A healthy snack – a small handful (about 30 g) a day. Choose unsalted, unroasted or dry-roasted.',l:[['tesco','unsalted mixed nuts'],['hb','unsalted mixed nuts']]}]],
+['🩹 First aid',null,[
+ {n:'First-aid kit (home + car)',t:'Plasters, dressings, bandages, gloves, tweezers and scissors. Check it every few months and refill what you use.',l:[['boots','first aid kit'],['amazon','first aid kit home car']]},
+ {n:'Basic medicines',t:'Paracetamol, ibuprofen and an antihistamine (plus children’s versions if needed). Never give aspirin to under-16s.',l:[['boots','paracetamol'],['boots','antihistamine tablets']]}]]];
+['Skin','Hair & beard','Grey hair – natural black dye','Books'].forEach(function(k){if(old[k])C.groups.push([({'Skin':'🧴 Skin','Hair & beard':'💈 Hair & beard','Grey hair – natural black dye':'🌿 Grey hair – natural black dye','Books':'📚 Books'})[k],null,old[k][2]])});
+/* shop icon in the top bar, on every screen */
+var s=document.createElement('style');s.textContent='header{position:relative}.hdshop{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#d6345c;color:#fff;font-size:21px;line-height:44px;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}';document.head.appendChild(s);
+function add(){var h=document.querySelector('header');if(!h||h.querySelector('.hdshop'))return;var b=document.createElement('button');b.type='button';b.className='shopt hdshop';b.setAttribute('aria-label','Shop');b.title='Shop';b.textContent='🛒';h.appendChild(b)}
+add();setTimeout(add,500);
+})();
 </script>
+
 <script id="bodychk">
 /* BMI & body check */
 HUBO.push(['body','⚖️','BMI & body check']);
