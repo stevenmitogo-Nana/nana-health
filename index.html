@@ -452,5 +452,26 @@ function tiles(){try{if(!C.tile)return;var sc=C.where&&C.where();[].forEach.call
 var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){place();tiles()},60)}).observe(document.body,{childList:true,subtree:true});setTimeout(function(){place();tiles()},300);
 })();
 </script>
+<script id="bodychk">
+/* BMI & body check */
+HUBO.push(['body','⚖️','BMI & body check']);
+function bodyKg(){const w=lastWeight(today());if(w)return w;try{const g=gymWeight(gym());if(g&&g.v)return{d:g.d,v:+g.v}}catch(e){}return null}
+function bmiCat(b){return b<18.5?['Under healthy weight','#0ea5e9']:b<25?['Healthy','#16a34a']:b<30?['Overweight','#f59e0b']:['Obese range','#dc2626']}
+function bodyV(){const h=+st.heightCm||0,w=bodyKg(),wa=+st.waistCm||0;let out='';
+ if(h&&w){const m=h/100,bmi=w.v/(m*m),c=bmiCat(bmi),lo=18.5*m*m,hi=24.9*m*m,lo2=18.5*m*m,hi2=22.9*m*m;
+  const pos=Math.max(0,Math.min(100,(bmi-15)/(40-15)*100));
+  out+=`<section class="card"><h2>BMI: <span style="color:${c[1]}">${bmi.toFixed(1)}</span></h2><p style="font-weight:800;color:${c[1]};margin:0">${c[0]}</p>
+  <div style="position:relative;height:16px;border-radius:9px;margin:14px 0 4px;background:linear-gradient(90deg,#0ea5e9 0 14%,#16a34a 14% 40%,#f59e0b 40% 60%,#dc2626 60%)"><i style="position:absolute;left:calc(${pos}% - 3px);top:-5px;width:6px;height:26px;border-radius:3px;background:var(--ink,#111)"></i></div>
+  <div class="help" style="display:flex;justify-content:space-between"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+  <p>Weight used: <b>${w.v} kg</b> (${w.d})</p><p>Healthy weight for your height: <b>${lo.toFixed(0)}–${hi.toFixed(0)} kg</b>.</p>
+  <p class="help">The NHS uses lower BMI limits for people of Black, Asian and some other ethnic backgrounds (overweight from 23, obese from 27.5). If that applies to you, your healthy range is <b>${lo2.toFixed(0)}–${hi2.toFixed(0)} kg</b>. BMI doesn’t know muscle from fat – waist size (below) is a better check if you lift weights.</p></section>`}
+ if(h&&wa){const r=wa/h,c=r<0.5?['Healthy','#16a34a','Keep it up.']:r<0.6?['Increased health risk','#f59e0b','Lose a little round the middle: more walking, less sugar and alcohol.']:['High health risk','#dc2626','Talk to your GP and aim to bring your waist down.'];
+  out+=`<section class="card"><h2>Waist-to-height: <span style="color:${c[1]}">${r.toFixed(2)}</span></h2><p style="font-weight:800;color:${c[1]};margin:0">${c[0]}</p><p>Aim: waist less than half your height = <b>under ${(h/2).toFixed(0)} cm</b>. ${c[2]}</p><p class="help">Measure round your middle, halfway between your lowest rib and the top of your hip bone, after breathing out normally.</p></section>`}
+ return`<section class="card"><h2>⚖️ BMI & body check</h2><p class="help">Your weight comes from your weigh-ins (or Nana Gym). Add your height once, and your waist every few weeks.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Height (cm)<input id="bhh" type="number" inputmode="decimal" value="${st.heightCm||''}" placeholder="e.g. 178"></label><label>Waist (cm)<input id="bhw" type="number" inputmode="decimal" value="${st.waistCm||''}" placeholder="e.g. 86"></label></div>
+ <button class="btn pri" style="width:100%;margin-top:10px" id="bhsave">Save</button>${w?'':'<p class="help">No weight yet – add a weigh-in on Today.</p>'}</section>`+out}
+const _r0b=_render0;_render0=function(){if(tab==='body'){$('view').innerHTML=bodyV();return}_r0b()};
+document.addEventListener('click',e=>{if(e.target.id!=='bhsave')return;const h=+$('bhh').value,w=+$('bhw').value;st.heightCm=h>80&&h<250?h:null;st.waistCm=w>40&&w<200?w:null;if(st.waistCm){st.waistLog=st.waistLog||{};st.waistLog[today()]=st.waistCm}save();toast('Saved');render()});
+</script>
 <script id="autoupd">if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});const up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});addEventListener('load',()=>setTimeout(up,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}</script>
 </body></html>
