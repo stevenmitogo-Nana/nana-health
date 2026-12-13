@@ -284,7 +284,7 @@ function bpReport(){const L=(st.bp||[]).filter(r=>r.d>=addD(today(),-29)).sort((
  <p class="bprnote">Home target (NICE): average below 135/85 mmHg. Report made with Nana Health on ${esc(nice(today()))}.</p></div>`;
  o.classList.add('on');document.body.classList.add('bpron');scrollTo(0,0)}
 function moreV(){return`<section class="card"><h2>Where to?</h2>${hubO(HUBO)}</section>`}
-function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['trends', 'goals', 'men', 'share'].includes(h[0])),'sm')}</section>`}
+function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['trends', 'goals', 'body', 'men', 'share'].includes(h[0])),'sm')}</section>`}
 function navR(){const cur=NAVT.includes(tab)?tab:'more';const m=document.getElementById('mnav');if(m)m.innerHTML=NAVB.map(([t,i,l])=>`<button data-tab="${t}" class="${cur===t?'on':''}"><span>${i}</span>${l}</button>`).join('');const bk=document.getElementById('backb');if(bk)bk.hidden=NAVT.includes(tab)}
 function render(){navR();_render0();if(tab==='today')document.getElementById('view').insertAdjacentHTML('afterbegin',quickV())}
 function _render0(){$('view').innerHTML=tab==='more'?moreV():tab==='today'?todayV():tab==='trends'?trendsV():tab==='goals'?goalsV():tab==='men'?menV():shareV()}
@@ -494,7 +494,7 @@ add();setTimeout(add,500);
 
 <script id="bodychk">
 /* BMI & body check */
-HUBO.push(['body','⚖️','BMI & body check']);
+HUBO.splice(2,0,['body','⚖️','BMI']);try{render()}catch(e){}
 function bodyKg(){const w=lastWeight(today());if(w)return w;try{const g=gymWeight(gym());if(g&&g.v)return{d:g.d,v:+g.v}}catch(e){}return null}
 function bmiCat(b){return b<18.5?['Under healthy weight','#0ea5e9']:b<25?['Healthy','#16a34a']:b<30?['Overweight','#f59e0b']:['Obese range','#dc2626']}
 function bodyV(){const h=+st.heightCm||0,w=bodyKg(),wa=+st.waistCm||0;let out='';
