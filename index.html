@@ -562,5 +562,77 @@ document.addEventListener('change',e=>{const t=e.target,X=st.cx;if(!X)return;
  if(t.id==='cxsex'){X.sex=t.value;save();render()}
  if(t.dataset&&t.dataset.cxscr){X.scr[t.dataset.cxscr]=t.value;save()}});
 </script>
-<script id="autoupd">if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});const up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});addEventListener('load',()=>setTimeout(up,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}</script>
+<script id="showertimer">
+/* 🚿 Warm / cool shower timer with voice */
+HUBO.splice(1,0,['shower','🚿','Shower timer']);
+{const _q=quickV;quickV=function(){return _q().replace('<h3>Go to</h3>','<h3>Go to</h3><button class="btn pri wide" data-tab="shower" style="margin:0 0 8px">🚿 Warm / cool shower timer</button>')}}
+const SHP={easy:['Easy start',120,30,3],std:['Standard',120,60,4],long:['Longer',180,60,5]};
+const SHC=()=>{const c=st.shower=Object.assign({p:'easy',w:120,c:30,r:3,voice:true,ok:false},st.shower||{});return c};
+let SH=null,shInt=0,shWl=null,shUt=null,shSayT=0;
+const shT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const shW=s=>s===30?'30 seconds':s===60?'1 minute':s===90?'1 and a half minutes':(s/60)+' minutes';
+function shSay(t){if(!SHC().voice||!('speechSynthesis' in window))return;try{const y=speechSynthesis;y.cancel();clearTimeout(shSayT);
+ shSayT=setTimeout(()=>{const u=shUt=new SpeechSynthesisUtterance(t),v=y.getVoices().filter(x=>/^en/i.test(x.lang));u.lang='en-GB';const pick=v.find(x=>/en[-_]GB/i.test(x.lang)&&x.localService)||v.find(x=>/en[-_]GB/i.test(x.lang))||v[0];if(pick)u.voice=pick;u.volume=1;u.rate=.92;y.resume();y.speak(u)},80)}catch(e){}}
+function shBeep(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t0=actx.currentTime,N={warm:[[523,0],[784,.2]],cool:[[784,0],[523,.2]],tick:[[880,0]],end:[[523,0],[659,.2],[784,.4],[1047,.6]]}[k];
+ N.forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.linearRampToValueAtTime(.6,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.35);o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.4)})}catch(e){}
+ if(k!=='tick')try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}}
+async function shLock(){try{if(SH&&navigator.wakeLock&&!document.hidden&&(!shWl||shWl.released))shWl=await navigator.wakeLock.request('screen')}catch(e){}}
+function shSteps(c){const L=[{k:'prep',s:20,r:0}];for(let r=1;r<=c.r;r++)L.push({k:'warm',s:c.w,r},{k:'cool',s:c.c,r});return L}
+function shStart(){const c=SHC();SH={L:shSteps(c),i:0,end:Date.now()+20000,left:0,paused:false,said:0,n:c.r};window.SHRUN=true;shBeep('warm');shSay('Get in and set the water to comfortably warm, not scalding. We start in 20 seconds.');shLock();clearInterval(shInt);shInt=setInterval(shTick,200);render();scrollTo(0,0)}
+function shStop(msg){clearInterval(shInt);SH=null;window.SHRUN=false;try{shWl&&shWl.release()}catch(e){}shWl=null;clearTimeout(shSayT);try{speechSynthesis.cancel()}catch(e){}if(msg)toast(msg);if(tab==='shower')render()}
+function shEnter(){const x=SH.L[SH.i],last=x.r===SH.n;SH.said=0;shBeep(x.k);
+ shSay(x.k==='warm'?(x.r===1?'Start now. Warm water for '+shW(x.s)+'.':'Switch to warm now. '+shW(x.s)+'.'+(last?' This is the last round.':'')):'Switch to cool now. '+shW(x.s)+'. Breathe slowly.');shDraw()}
+function shNext(){const e=SH.end;SH.i++;if(SH.i>=SH.L.length){shDone();return false}SH.end=e+SH.L[SH.i].s*1000;return true}
+function shDone(){const c=SHC();c.last=today();c.count=(c.count||0)+1;save();shStop('🎉 Shower finished – well done');shBeep('end');shSay('All done. Well done. Turn the water off and step out slowly.')}
+function shTick(){if(!SH||SH.paused)return;const now=Date.now();let moved=false;while(now>=SH.end){if(!shNext())return;moved=true}if(moved){shEnter();return}
+ const x=SH.L[SH.i],l=Math.ceil((SH.end-now)/1000),nx=SH.L[SH.i+1];
+ if(x.k!=='prep'&&l<=10&&l>5&&SH.said<1){SH.said=1;shSay(nx?'10 seconds. Get ready to switch to '+nx.k+'.':'10 seconds left.')}
+ if(l<=3&&SH.said<13-l){SH.said=13-l;shBeep('tick')}
+ shDraw()}
+function shDraw(){const t=document.getElementById('shtime');if(!t||!SH)return;const x=SH.L[SH.i],l=Math.max(0,Math.ceil(((SH.paused?SH.left:SH.end-Date.now()))/1000)),nx=SH.L[SH.i+1];
+ t.textContent=shT(l);const b=document.getElementById('shbox');b.style.background=x.k==='warm'?'#b93815':x.k==='cool'?'#1259b0':'#4a5160';
+ document.getElementById('shname').textContent=x.k==='warm'?'🔥 WARM':x.k==='cool'?'❄️ COOL':'GET READY';
+ document.getElementById('shrnd').textContent=x.r?'Round '+x.r+' of '+SH.n:'Set the water to warm';
+ document.getElementById('shnx').textContent=SH.paused?'Paused':nx?'Next: '+nx.k+' for '+shW(nx.s):'Next: finished';
+ document.getElementById('shbar').style.width=(100-l/x.s*100)+'%'}
+function shBpHigh(){const w=(st.bp||[]).filter(r=>r.d>=addD(today(),-6));if(!w.length)return false;const a=k=>w.reduce((p,r)=>p+r[k],0)/w.length;return a('s')>=135||a('di')>=85}
+function showerV(){const c=SHC();if(SH)return`<section id="shbox" style="border-radius:20px;color:#fff;text-align:center;padding:26px 16px 20px;margin-bottom:12px;transition:background .4s">
+ <div id="shname" style="font-size:44px;font-weight:900;line-height:1.1"></div><div id="shtime" style="font-size:104px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums"></div>
+ <div style="height:12px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;margin:8px 0 14px"><i id="shbar" style="display:block;height:100%;width:0;background:#fff"></i></div>
+ <div id="shrnd" style="font-size:22px;font-weight:700"></div><div id="shnx" style="font-size:19px"></div></section>
+ <button class="btn pri wide" data-sh="pause" style="min-height:76px;font-size:24px">${SH.paused?'▶ Carry on':'⏸ Pause'}</button>
+ <div class="row"><button class="btn" data-sh="skip" style="min-height:64px;font-size:19px">⏭ Skip</button><button class="btn" data-sh="stop" style="min-height:64px;font-size:19px">⏹ Stop</button></div>
+ <p class="help center">Dizzy, numb, chest pain or short of breath? Turn the water off, sit down and get help. Chest pain or trouble breathing: call 999.</p>`;
+ const tot=(c.w+c.c)*c.r,o=(id,l,vals,v,f)=>`<label>${l}<select id="${id}">${vals.map(x=>`<option value="${x}" ${x===v?'selected':''}>${f(x)}</option>`).join('')}</select></label>`;
+ return`<section class="card"><h2>🚿 Warm / cool shower timer</h2><p class="help">A voice tells you when to switch, so you don’t have to look at the phone.</p>
+ <div class="seg">${Object.keys(SHP).map(k=>`<button class="${c.p===k?'on':''}" data-shp="${k}">${SHP[k][0]}</button>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${o('shw','🔥 Warm',[60,90,120,180],c.w,shT)}${o('shc','❄️ Cool',[30,60],c.c,shT)}${o('shr','Rounds',[2,3,4,5],c.r,x=>x)}</div>
+ <p style="margin:12px 0"><b>${shT(tot)} minutes</b> in total. Starts warm, finishes cool.</p>
+ <label class="tick" style="margin:10px 0"><input type="checkbox" id="shv" ${c.voice?'checked':''}> Voice on</label>
+ ${shBpHigh()?'<p style="border-left:5px solid #dc2626;background:rgba(220,38,38,.1);padding:10px 12px;border-radius:10px"><b>Your blood pressure readings this week are high.</b> Ask your GP or pharmacist before doing warm/cool showers.</p>':''}
+ <label class="tick" style="align-items:flex-start;margin:10px 0"><input type="checkbox" id="shok" ${c.ok?'checked':''} style="flex:none"> <span>I’ve read “Don’t do this if” below and none of it applies to me</span></label>
+ <button class="btn pri wide" data-sh="start" style="min-height:68px;font-size:22px">▶ Start</button><button class="btn wide" data-sh="test">🔊 Test the voice</button>
+ ${c.count?`<p class="help">Done ${c.count} time${c.count===1?'':'s'}. Last: ${nice(c.last)}</p>`:''}</section>
+ <section class="card"><h2>⚠️ Don’t do this if</h2><ul class="help" style="padding-left:18px;margin:6px 0"><li>You have a heart problem, high blood pressure or a blood clot (DVT), or you’re pregnant – ask your GP first.</li><li>You can’t feel hot and cold properly, or have poor circulation (including from diabetes) or Raynaud’s.</li><li>The sore area has an open wound or broken skin, or is a new injury that is swollen.</li><li>You’ve been drinking alcohol or feel faint or ill.</li></ul></section>
+ <section class="card"><h2>How to do it</h2><ul class="help" style="padding-left:18px;margin:6px 0"><li><b>Phone:</b> volume up, outside the shower where it stays dry but you can hear it. Keep this screen open.</li><li><b>Warm:</b> comfortable, about 38°C and never over 40°C. Test it with your hand first.</li><li><b>Cool:</b> cool, not icy. Turn it down slowly and start with your legs.</li><li>Let the water run over the sore area. Stand on a non-slip mat, and step out slowly.</li></ul>
+ <p class="help">In studies it eased muscle soreness after exercise better than just resting, but not clearly better than other recovery methods, and the studies were low quality. It doesn’t treat the cause of a pain.</p></section>
+ <section class="card"><h2>📞 When to get help</h2><p class="help"><b>999:</b> chest pain, or back pain with numbness round your bottom or genitals, new trouble peeing or pooing, or weakness in both legs.<br><b>111 today:</b> one calf or leg is swollen, hot and painful, or a joint is hot and swollen and you feel unwell.<br><b>GP:</b> pain that is getting worse, stops you sleeping, or hasn’t improved after a few weeks.</p></section>`}
+const _r0s=_render0;_render0=function(){if(tab==='shower'){$('view').innerHTML=showerV();shDraw();return}_r0s()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sh],[data-shp]');if(!b)return;const c=SHC();
+ if(b.dataset.shp){const p=SHP[b.dataset.shp];c.p=b.dataset.shp;[,c.w,c.c,c.r]=p;save();const y=scrollY;render();scrollTo(0,y);return}
+ const a=b.dataset.sh;
+ if(a==='test'){shBeep('cool');shSay('Switch to cool now. This is how loud I will be.');if(!('speechSynthesis' in window))toast('This phone has no voice – you will hear chimes');else if(!c.voice)toast('Voice is off – tick “Voice on”')}
+ else if(a==='start'){if(!c.ok){toast('Read “Don’t do this if”, then tick the box');return}shStart()}
+ else if(!SH)return;
+ else if(a==='stop'){shStop('Stopped')}
+ else if(a==='pause'){if(SH.paused){SH.end=Date.now()+SH.left;SH.paused=false;shSay('Carry on. '+(SH.L[SH.i].k==='cool'?'Cool':'Warm')+' water.');shLock()}else{SH.left=SH.end-Date.now();SH.paused=true;shSay('Paused.')}render()}
+ else if(a==='skip'){SH.paused=false;SH.end=Date.now();if(shNext()){shEnter();render()}}});
+document.addEventListener('change',e=>{const t=e.target,k={shw:'w',shc:'c',shr:'r'}[t.id],c=k||t.id==='shv'||t.id==='shok'?SHC():null;if(!c)return;
+ if(k){c[k]=+t.value;c.p=(Object.keys(SHP).find(x=>SHP[x][1]===c.w&&SHP[x][2]===c.c&&SHP[x][3]===c.r))||'';save();const y=scrollY;render();scrollTo(0,y)}
+ else{c[t.id==='shv'?'voice':'ok']=t.checked;save()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SH){shLock();shTick()}});
+try{speechSynthesis.getVoices()}catch(e){}
+try{render()}catch(e){}
+</script>
+<script id="autoupd">if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!window.SHRUN){done=true;location.reload()}});const up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});addEventListener('load',()=>setTimeout(up,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}</script>
 </body></html>
