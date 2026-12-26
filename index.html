@@ -634,5 +634,36 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SH){shLoc
 try{speechSynthesis.getVoices()}catch(e){}
 try{render()}catch(e){}
 </script>
+<script id="redlightbelt">
+/* 🔴 Red light belt guide (Lindo multi-wrap body belt: 650 / 850 / ALL, 10 min) */
+HUBO.splice(2,0,['belt','🔴','Red light belt']);
+{const _q=quickV;quickV=function(){return _q().replace('<h3>Go to</h3>','<h3>Go to</h3><button class="btn wide" data-tab="belt" style="margin:0 0 8px">🔴 Red light belt guide</button>')}}
+const RLB={
+back:['🔙','Back pain',{Light:'ALL (or 850 for deep muscle)',Level:'Lowest for the first 3 goes, then middle',Time:'10 minutes',When:'After work, after the gym or in the evening',Often:'Once a day, 3–5 days a week','Where':'Round your waist, lights on the sore part of your lower back'},
+ 'Honest view: a 2020 review of trials found light therapy did not clearly reduce ordinary low back pain. Treat it as a comfort extra. Keeping active and strengthening your back matter more. If you notice no change after 4 weeks, stop.',
+ '<b>999 or A&amp;E:</b> back pain with numbness round your bottom or genitals, new trouble peeing or pooing, or weakness in both legs. <b>GP:</b> it is getting worse or has not improved after a few weeks.'],
+period:['🩸','Period pain',{Light:'ALL',Level:'Lowest first, then middle if comfortable',Time:'10 minutes',When:'When cramps start, on the painful days',Often:'Once a day on those days','Where':'Low on the belly, below the belly button. Lower back if the pain is there'},
+ 'Honest view: small studies found red light eased period cramps, but they used different devices, so this belt may not do the same. A hot water bottle and the painkillers you normally take safely are still good options.',
+ '<b>Do not use it on the belly if you are pregnant or might be.</b> <b>GP:</b> pain that stops normal life, is new or getting worse, very heavy bleeding, bleeding between periods, or pain during sex. <b>111 or 999:</b> sudden severe pain, or pain when you could be pregnant.'],
+skin:['✨','Skin tightening',{Light:'650 (red). ALL is fine too',Level:'Lowest for the first week, then middle',Time:'10 minutes on each area',When:'Any time, on clean dry skin. Moisturise after',Often:'3–5 days a week for 8–12 weeks','Where':'Belly, thighs or upper arms. Not the face: it is too close to the eyes'},
+ 'Honest view: studies show small improvements in fine lines and texture, mostly on the face. It will not remove loose skin after weight loss or a baby, and it does not burn fat. Take a photo on day 1 and week 8 to judge.',
+ '<b>Brown or black skin:</b> go up slowly. Darker skin reacted at lower doses in a safety study. If you see dark marks or redness that stays, stop.'],
+gym:['🏋🏾','Sore muscles',{Light:'ALL (or 850)',Level:'Middle, once you know your skin is fine',Time:'10 minutes on each area',When:'After your workout',Often:'On gym days','Where':'Back, shoulder (worn diagonally) or thigh'},
+ 'Honest view: it may take the edge off soreness, but results are mixed. Sleep, food and a cool-down do more.',
+ '<b>Get it checked:</b> a new injury that is badly swollen, a joint you cannot use, or one calf that is swollen, hot and painful (call 111).']};
+function beltV(){const k=RLB[st.belt]?st.belt:'back',[i,t,R,hon,help]=RLB[k];
+ return`<section class="card"><h2>🔴 Red light belt</h2><p class="help">What are you using it for?</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(RLB).map(x=>`<button class="btn ${x===k?'pri':''}" data-rlb="${x}" aria-pressed="${x===k}">${RLB[x][0]} ${RLB[x][1]}</button>`).join('')}</div></section>
+ <section class="card"><h2>${i} ${t}</h2>${Object.keys(R).map(x=>`<div style="display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line)"><span style="flex:0 0 58px;color:var(--mute)">${x}</span><b style="flex:1">${R[x]}</b></div>`).join('')}
+ <p class="help" style="margin-top:12px">${hon}</p><p style="border-left:5px solid #dc2626;background:rgba(220,38,38,.1);padding:10px 12px;border-radius:10px;margin:0;font-size:15px">${help}</p></section>
+ <section class="card"><h2>▶ How to use it</h2><ol class="help" style="padding-left:20px;margin:6px 0"><li>Plug the cable into the power bank and put it in the belt pocket.</li><li>Lights against bare, clean, dry skin. Snug, not tight.</li><li>Press <b>⏻</b> to turn it on, then the <b>clock</b> for 10 minutes.</li><li>Press the <b>circular arrows</b> for the light: 650, 850 or ALL.</li><li>Press <b>±</b> for the level.</li><li>Leave the <b>heartbeat</b> button (10 / 40 Hz pulsing) off. There is no good proof it works better.</li><li>Turn it off and unplug it when you finish.</li></ol>
+ <p class="help"><b>650</b> is red and works near the skin. <b>850</b> goes deeper and is nearly invisible, so the belt can look off when it is on.</p></section>
+ <section class="card"><h2>⚠️ Don’t use it if</h2><ul class="help" style="padding-left:18px;margin:6px 0"><li>You’re pregnant, have epilepsy, or have a pacemaker or other implant – ask your GP first.</li><li>You take medicine that makes skin sensitive to light (some antibiotics and acne tablets) or have lupus – ask a pharmacist.</li><li>The area has broken skin, is numb, or has a lump or cancer.</li></ul>
+ <p class="help">Never sleep with it on or look into the lights. Keep it away from children. Stop if it burns or feels uncomfortable, or if the cable or power bank gets hot.</p></section>
+ <p class="help center">The box says 10 minutes and that benefits are temporary. How often and which level are cautious suggestions, not from the maker. If the leaflet says less, follow the leaflet. Not medical advice.</p>`}
+{const _r=_render0;_render0=function(){if(tab==='belt'){$('view').innerHTML=beltV();return}_r()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rlb]');if(!b)return;st.belt=b.dataset.rlb;save();const y=scrollY;render();scrollTo(0,y)});
+try{render()}catch(e){}
+</script>
 <script id="autoupd">if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!window.SHRUN){done=true;location.reload()}});const up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});addEventListener('load',()=>setTimeout(up,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}</script>
 </body></html>
